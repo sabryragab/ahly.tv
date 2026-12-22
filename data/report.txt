@@ -1,18 +1,18 @@
-checked 2026-12-22 02:08 UTC
+checked 2026-12-22 11:35 UTC
 tv/eg: 28 listed, 23 ok, 3 geo-blocked kept, 2 dead removed
-tv/sa: 60 listed, 50 ok, 6 geo-blocked kept, 4 dead removed
+tv/sa: 60 listed, 52 ok, 6 geo-blocked kept, 2 dead removed
 tv/religious: 34 listed, 32 ok, 1 geo-blocked kept, 1 dead removed
-tv/news: 83 listed, 72 ok, 5 geo-blocked kept, 6 dead removed
+tv/news: 83 listed, 73 ok, 5 geo-blocked kept, 5 dead removed
 tv/sports: 51 listed, 12 ok, 38 geo-blocked kept, 1 dead removed
-tv/arabic: 447 listed, 326 ok, 94 geo-blocked kept, 27 dead removed
+tv/arabic: 447 listed, 328 ok, 95 geo-blocked kept, 24 dead removed
 tv/kids: 14 listed, 11 ok, 3 geo-blocked kept, 0 dead removed
 tv/movies: 21 listed, 9 ok, 11 geo-blocked kept, 1 dead removed
 tv/documentary: 6 listed, 4 ok, 2 geo-blocked kept, 0 dead removed
-tv/ae: 38 listed, 16 ok, 20 geo-blocked kept, 2 dead removed
+tv/ae: 38 listed, 17 ok, 20 geo-blocked kept, 1 dead removed
 tv/kw: 14 listed, 8 ok, 5 geo-blocked kept, 1 dead removed
-tv/world: 2165 listed, 1246 ok, 237 geo-blocked kept, 682 dead removed
+tv/world: 2165 listed, 1241 ok, 238 geo-blocked kept, 686 dead removed
 radio/quran: 178 listed, 178 working
 radio/EG: 70 listed, 66 working
-radio/SA: 47 listed, 45 working
+radio/SA: 47 listed, 47 working
 quran library: 31 recitations, audio ok: True
 ahly: 1 next, 1 last
