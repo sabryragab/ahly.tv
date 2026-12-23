@@ -66,7 +66,7 @@ public class PlayerActivity extends Activity {
     public static boolean liveDone = false, liveFailed = false;
     public static String liveKey = "";
 
-    private static final int GOLD = 0xFFFFD27A, DARK = 0xFF2A0610;
+    private static final int GOLD = 0xFFFFC72C, DARK = 0xFF1C1200;
     private static final int T_PLAY = 0, T_PREV = 1, T_NEXT = 2, T_BACK = 3, T_FWD = 4, T_PILL = 5;
     private static final Pattern XTREAM = Pattern.compile("^(https?://[^/]+)/(?:live/)?([^/]+)/([^/]+)/(\\d+)(?:\\.(ts|m3u8))?$", Pattern.CASE_INSENSITIVE);
     private static final String[] MIME_NAMES = {"تلقائي", "HLS", "عادي"};
@@ -169,7 +169,7 @@ public class PlayerActivity extends Activity {
         msg = new TextView(this);
         msg.setTextColor(DARK); msg.setTextSize(18); msg.setTypeface(Typeface.DEFAULT_BOLD);
         msg.setPadding(dp(22), dp(10), dp(22), dp(10));
-        GradientDrawable mb = new GradientDrawable(); mb.setColor(0xF2FFFFFF); mb.setCornerRadius(dp(30)); msg.setBackground(mb);
+        GradientDrawable mb = new GradientDrawable(); mb.setColor(0xF2FFC72C); mb.setCornerRadius(dp(30)); msg.setBackground(mb);
         msg.setVisibility(View.GONE);
         FrameLayout.LayoutParams mp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
         mp.topMargin = dp(36);
@@ -770,10 +770,10 @@ public class PlayerActivity extends Activity {
             float w = getWidth(), h = getHeight(), cx = w / 2, cy = h / 2;
             float r = Math.min(w, h) / 2 - dp(4);
             p.setStyle(Paint.Style.FILL);
-            p.setColor(sel ? Color.WHITE : (type == T_PLAY ? 0x55FFFFFF : 0x2EFFFFFF));
+            p.setColor(sel ? GOLD : (type == T_PLAY ? 0x55FFFFFF : 0x2EFFFFFF));
             if (type == T_PILL) c.drawRoundRect(new RectF(0, dp(2), w, h - dp(2)), h / 2, h / 2, p); else c.drawCircle(cx, cy, r, p);
             if (type != T_PILL) {
-                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(dp(sel ? 3 : 1)); p.setColor(sel ? 0x88FFFFFF : 0x55FFFFFF);
+                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(dp(sel ? 3 : 1)); p.setColor(sel ? 0x88FFC72C : 0x55FFFFFF);
                 c.drawCircle(cx, cy, sel ? r + dp(2) : r, p);
             }
             int ic = sel ? DARK : Color.WHITE;
@@ -833,9 +833,9 @@ public class PlayerActivity extends Activity {
             if (dur > 0) {
                 p.setColor(0x88FFFFFF); c.drawRoundRect(new RectF(0, cy - th / 2, w * Math.min(1f, (float) buf / dur), cy + th / 2), th / 2, th / 2, p);
                 float x = w * Math.min(1f, (float) cur / dur);
-                p.setColor(Color.WHITE); c.drawRoundRect(new RectF(0, cy - th / 2, x, cy + th / 2), th / 2, th / 2, p);
+                p.setColor(GOLD); c.drawRoundRect(new RectF(0, cy - th / 2, x, cy + th / 2), th / 2, th / 2, p);
                 c.drawCircle(x, cy, dp(sel ? 11 : 6), p);
-                if (sel) { p.setColor(GOLD); c.drawCircle(x, cy, dp(6), p); }
+                if (sel) { p.setColor(Color.WHITE); c.drawCircle(x, cy, dp(6), p); }
             }
         }
     }
