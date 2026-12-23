@@ -830,6 +830,21 @@ html.t-light .iv{--pu:#c21324;--pu2:rgba(194,19,36,.14);--ln:rgba(20,30,45,.13);
 .gh .strip .card .art{padding-bottom:40%}
 .gh .strip .card .add{background:transparent}
 .gh .strip .card .add b{font-size:1.4vw}
+/* same type as the approved design; the home screen must end above the dock */
+:root{--f-display:"IBM Plex Sans Arabic","Noto Sans Arabic","Segoe UI",Tahoma,sans-serif}
+.gpray{padding:.9vw 1.6vw;grid-gap:.6vw}
+.gpray .hl{grid-template-columns:auto 1fr;grid-column-gap:1vw;align-items:baseline}
+.gpray .hl>*{grid-column:1/-1}
+.gpray .greet{font-size:1.05vw;line-height:1.3}
+.gpray .name{grid-column:1;font-size:3.6vw;line-height:1.25}
+.gpray .cd{grid-column:2;font-size:1.7vw}
+.gpray .city,.gpray .iq{line-height:1.3}
+.gday .ayah{font-size:1.9vw;max-height:12vw}
+.gcard{height:9vw}
+.gcard>svg.i{top:1vw;left:1.2vw;width:2.6vw;height:2.6vw}
+.gh .strip .card .art{padding-bottom:34%}
+.iv{padding-top:1.3vw}
+.card .art.addart{background:rgba(255,255,255,.07)}.gh .strip .card .add b{font-size:1.3vw}.gh .strip .card .add span{font-size:.7vw;line-height:1}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1740,7 +1755,7 @@ function appArt(a){const art=el("div",{class:"art"});if(a.banner){art.append(el(
 function renderMyApps(){const box=$("#my-apps"),apps=getApps(),pins=getPins();const tiles=[];
   pins.forEach(pkg=>{const a=apps.find(x=>x.pkg===pkg);if(a){const c=card(a.label,appArt(a),()=>bridge.open(a.pkg));c.dataset.pkg=a.pkg;tiles.push(c)}});
   if(!bridge)tiles.push(card("يوتيوب",glyphArt("i-play","YouTube"),()=>toast("التطبيقات بتفتح من تطبيق الشاشة")));
-  tiles.push(card("إضافة تطبيق",el("div",{class:"art"},el("div",{class:"add"},el("b",{text:"+"}),el("span",{text:"إضافة"}))),()=>{show("apps");pinMode=true;renderPinMode();focusSel("#apps-grid .card")}));
+  tiles.push(card("إضافة تطبيق",el("div",{class:"art addart"},el("div",{class:"add"},el("b",{text:"+"}),el("span",{text:"إضافة"}))),()=>{show("apps");pinMode=true;renderPinMode();focusSel("#apps-grid .card")}));
   box.replaceChildren(...tiles);if(window.renderRecent)renderRecent()}
 function renderPinMode(){$("#pin-mode").classList.toggle("on",pinMode);$("#pin-mode").textContent=pinMode?"اختار التطبيق اللي عايز تثبّته ✓":"تثبيت على الرئيسية"}
 $("#pin-mode").onclick=()=>{pinMode=!pinMode;renderPinMode()};
@@ -1785,7 +1800,7 @@ function isFav(c){return favs.some(f=>f.url===c.url)}
 function toggleFav(c){if(isFav(c)){favs=favs.filter(f=>f.url!==c.url);toast("اتشالت من المفضلة")}else{favs.unshift({name:c.name,url:c.url,logo:c.logo||"",group:"المفضلة",kind:c.kind,sid:c.sid,id:c.id});toast("★ اتضافت للمفضلة")}
   store.set("favs",favs);delete plCache.fav;renderSources();const cur=document.activeElement;if(cur&&cur._ch){const st=cur.querySelector(".star");if(isFav(c)&&!st)cur.prepend(el("span",{class:"star",text:"★"}));if(!isFav(c)&&st)st.remove()}}
 function pushRecent(c){recent=[{name:c.name,url:c.url,logo:c.logo||"",group:"مؤخراً"}].concat(recent.filter(x=>x.url!==c.url)).slice(0,12);store.set("recent",recent);delete plCache.recent;renderRecent()}
-function renderRecent(){const room=Math.max(0,7-$("#my-apps").children.length);$("#recent-sec").hidden=!recent.length;$("#recent").replaceChildren(...recent.slice(0,room).map((c,i)=>{const n=card(cleanName(c.name),logoArt(c.logo,"i-tv",cleanName(c.name)),()=>{channels=recent.slice();playChannel(i)});n._ch=c;return n}))}
+function renderRecent(){const room=0;$("#recent-sec").hidden=!recent.length;$("#recent").replaceChildren(...recent.slice(0,room).map((c,i)=>{const n=card(cleanName(c.name),logoArt(c.logo,"i-tv",cleanName(c.name)),()=>{channels=recent.slice();playChannel(i)});n._ch=c;return n}))}
 let curPl=store.get("curPl","free-eg"),plCache={},curGroup="الكل",channels=[],chIdx=-1;
 async function fetchT(url,ms){const ac=window.AbortController?new AbortController():null;const t=setTimeout(()=>{if(ac)ac.abort()},ms||25000);
   try{const r=await fetch(url,ac?{signal:ac.signal,cache:"no-cache"}:{});if(!r.ok)throw new Error("HTTP "+r.status);return r}finally{clearTimeout(t)}}
