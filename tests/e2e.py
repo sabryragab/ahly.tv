@@ -68,12 +68,13 @@ def main():
       for v in ["home", "apps", "prayer", "azkar", "quran", "tv", "radio", "settings"]:
           page.evaluate(f"show('{v}');focusView()")
           page.wait_for_timeout(500)
-          page.evaluate("tvKey('L')")
-          page.evaluate("tvKey('R')")
-          ok_back = page.evaluate("(document.activeElement.classList.contains('tab')&&document.activeElement.dataset.view===view)")
-          if not ok_back:
+          page.evaluate("tvKey('U')")
+          page.wait_for_timeout(200)
+          inside = page.evaluate("!document.activeElement.classList.contains('tab')")
+          ok_back = page.evaluate("(()=>{let n=0;while(!document.activeElement.classList.contains('tab')&&n++<60)tvKey('D');return document.activeElement.classList.contains('tab')&&document.activeElement.dataset.view===view})()")
+          if not (inside and ok_back):
               bad_nav.append(v)
-      log(f"nav: Left (into the page) then Right returns to the same tab in every view: {not bad_nav} {bad_nav}")
+      log(f"nav: Up from the dock enters the page and Down returns to the same dock item: {not bad_nav} {bad_nav}")
       if bad_nav:
           failed = True
       page.evaluate("show('home')")
@@ -113,6 +114,12 @@ def main():
       # IPTV section: playlist sent from the phone page, remote keys, playback
       page.evaluate("onPhoneAdd({id:'utest',name:'قايمة من الموبايل',url:'https://raw.githubusercontent.com/sabryragab/ahly.tv/main/data/tv-arabic.m3u'})")
       page.wait_for_timeout(4000)
+      page.evaluate("show('iptv')")
+      page.wait_for_timeout(500)
+      tiles = page.locator("#iv-body .tl").count()
+      log(f"iptv hub tiles: {tiles}")
+      if tiles != 4:
+          failed = True
       page.screenshot(path="shot-iptv-home.png")
       n = page.evaluate("(ipGo('live'),IP.list.length)")
       log("iptv: playlist from phone loaded " + str(n) + " channels in " + str(page.evaluate("IP.cats.length")) + " categories, view: " + page.evaluate("view"))

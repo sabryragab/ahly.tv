@@ -1,6 +1,7 @@
 package com.ahly.tv;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -21,6 +22,7 @@ import android.view.View;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.ListView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
@@ -64,7 +66,7 @@ public class PlayerActivity extends Activity {
     public static boolean liveDone = false, liveFailed = false;
     public static String liveKey = "";
 
-    private static final int YEL = 0xFFFFC72C, DARK = 0xFF1A1300;
+    private static final int GOLD = 0xFFFFD27A, DARK = 0xFF2A0610;
     private static final int T_PLAY = 0, T_PREV = 1, T_NEXT = 2, T_BACK = 3, T_FWD = 4, T_PILL = 5;
     private static final Pattern XTREAM = Pattern.compile("^(https?://[^/]+)/(?:live/)?([^/]+)/([^/]+)/(\\d+)(?:\\.(ts|m3u8))?$", Pattern.CASE_INSENSITIVE);
     private static final String[] MIME_NAMES = {"تلقائي", "HLS", "عادي"};
@@ -106,7 +108,10 @@ public class PlayerActivity extends Activity {
     private ProgressBar spinner;
     private FrameLayout ctrl;
     private LinearLayout barRow, btnRow;
-    private TextView liveBadge;
+    private TextView liveBadge, endsAt, nextWhen, nextName;
+    private LinearLayout nextCard;
+    private boolean nextCancelled = false;
+    private AlertDialog dialog;
     private Bar bar;
     private Btn playBtn;
     private final List<Btn> btns = new ArrayList<>();
@@ -156,56 +161,88 @@ public class PlayerActivity extends Activity {
         error = new TextView(this);
         error.setTextColor(Color.WHITE); error.setTextSize(20); error.setGravity(Gravity.CENTER);
         error.setPadding(dp(28), dp(18), dp(28), dp(18));
-        GradientDrawable eb = new GradientDrawable(); eb.setColor(0xDD000000); eb.setCornerRadius(dp(14)); eb.setStroke(dp(2), YEL); error.setBackground(eb);
-        error.setText("مش قادر أشغّل ده دلوقتي.\nجرّب زر «مشغّل» أو حاجة تانية");
+        error.setBackground(glass(18));
+        error.setText("مش قادر أشغّل ده دلوقتي.\nمن «المزيد» جرّب نوع مشغّل تاني أو حاجة تانية");
         error.setVisibility(View.GONE);
         root.addView(error, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
 
         msg = new TextView(this);
         msg.setTextColor(DARK); msg.setTextSize(18); msg.setTypeface(Typeface.DEFAULT_BOLD);
         msg.setPadding(dp(22), dp(10), dp(22), dp(10));
-        GradientDrawable mb = new GradientDrawable(); mb.setColor(YEL); mb.setCornerRadius(dp(30)); msg.setBackground(mb);
+        GradientDrawable mb = new GradientDrawable(); mb.setColor(0xF2FFFFFF); mb.setCornerRadius(dp(30)); msg.setBackground(mb);
         msg.setVisibility(View.GONE);
         FrameLayout.LayoutParams mp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
         mp.topMargin = dp(36);
         root.addView(msg, mp);
 
-        // controls: a dark fade at the top (title) and at the bottom (bar and buttons)
+        // controls: a glass title card, a "ends at" pill and a floating glass bar at the bottom
         ctrl = new FrameLayout(this);
         LinearLayout top = new LinearLayout(this);
         top.setOrientation(LinearLayout.VERTICAL);
-        top.setPadding(dp(48), dp(28), dp(48), dp(40));
-        top.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xDD000000, 0x00000000}));
-        title = new TextView(this); title.setTextColor(Color.WHITE); title.setTextSize(30); title.setTypeface(Typeface.DEFAULT_BOLD);
-        title.setSingleLine(true); title.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        sub = new TextView(this); sub.setTextColor(YEL); sub.setTextSize(16);
-        top.addView(title); top.addView(sub);
-        ctrl.addView(top, new FrameLayout.LayoutParams(-1, -2, Gravity.TOP));
+        top.setGravity(Gravity.RIGHT);
+        top.setPadding(dp(22), dp(12), dp(22), dp(12));
+        top.setBackground(glass(18));
+        title = new TextView(this); title.setTextColor(Color.WHITE); title.setTextSize(24); title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setSingleLine(true); title.setEllipsize(android.text.TextUtils.TruncateAt.END); title.setMaxWidth(dp(560)); title.setGravity(Gravity.RIGHT);
+        sub = new TextView(this); sub.setTextColor(0xFFEADDE2); sub.setTextSize(15); sub.setSingleLine(true); sub.setMaxWidth(dp(560)); sub.setGravity(Gravity.RIGHT);
+        top.addView(title, new LinearLayout.LayoutParams(-2, -2));
+        top.addView(sub, new LinearLayout.LayoutParams(-2, -2));
+        FrameLayout.LayoutParams tp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.RIGHT);
+        tp.setMargins(0, dp(24), dp(32), 0);
+        ctrl.addView(top, tp);
+
+        endsAt = new TextView(this); endsAt.setTextColor(Color.WHITE); endsAt.setTextSize(15);
+        endsAt.setPadding(dp(18), dp(8), dp(18), dp(8));
+        endsAt.setBackground(glass(30));
+        endsAt.setVisibility(View.GONE);
+        FrameLayout.LayoutParams ep = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.LEFT);
+        ep.setMargins(dp(32), dp(24), 0, 0);
+        ctrl.addView(endsAt, ep);
 
         LinearLayout bottom = new LinearLayout(this);
         bottom.setOrientation(LinearLayout.VERTICAL);
-        bottom.setPadding(dp(48), dp(60), dp(48), dp(26));
-        bottom.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, new int[]{0xF0000000, 0x00000000}));
+        bottom.setPadding(dp(24), dp(12), dp(24), dp(14));
+        bottom.setBackground(glass(24));
         barRow = new LinearLayout(this);
         barRow.setOrientation(LinearLayout.HORIZONTAL);
         barRow.setGravity(Gravity.CENTER_VERTICAL);
-        tCur = new TextView(this); tCur.setTextColor(Color.WHITE); tCur.setTextSize(16); tCur.setMinWidth(dp(70));
-        tDur = new TextView(this); tDur.setTextColor(0xFFCFC6A6); tDur.setTextSize(16); tDur.setMinWidth(dp(70)); tDur.setGravity(Gravity.END);
+        tCur = new TextView(this); tCur.setTextColor(Color.WHITE); tCur.setTextSize(15); tCur.setMinWidth(dp(70));
+        tDur = new TextView(this); tDur.setTextColor(0xFFDCCFD3); tDur.setTextSize(15); tDur.setMinWidth(dp(70)); tDur.setGravity(Gravity.END);
         bar = new Bar(this);
         barRow.addView(tCur);
         barRow.addView(bar, new LinearLayout.LayoutParams(0, dp(26), 1f));
         barRow.addView(tDur);
-        liveBadge = new TextView(this); liveBadge.setText("●  مباشر"); liveBadge.setTextColor(YEL); liveBadge.setTextSize(16); liveBadge.setTypeface(Typeface.DEFAULT_BOLD);
+        liveBadge = new TextView(this); liveBadge.setText("●  مباشر"); liveBadge.setTextColor(GOLD); liveBadge.setTextSize(15); liveBadge.setTypeface(Typeface.DEFAULT_BOLD);
         btnRow = new LinearLayout(this);
         btnRow.setOrientation(LinearLayout.HORIZONTAL);
         btnRow.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-1, -2);
-        bp.topMargin = dp(10);
+        bp.topMargin = dp(6);
         bottom.addView(liveBadge);
         bottom.addView(barRow);
         bottom.addView(btnRow, bp);
-        ctrl.addView(bottom, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
+        FrameLayout.LayoutParams cp = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
+        cp.setMargins(dp(32), 0, dp(32), dp(22));
+        ctrl.addView(bottom, cp);
         root.addView(ctrl, new FrameLayout.LayoutParams(-1, -1));
+
+        nextCard = new LinearLayout(this);
+        nextCard.setOrientation(LinearLayout.VERTICAL);
+        nextCard.setGravity(Gravity.RIGHT);
+        nextCard.setPadding(dp(22), dp(12), dp(22), dp(12));
+        nextCard.setBackground(glass(18));
+        nextWhen = new TextView(this); nextWhen.setTextColor(GOLD); nextWhen.setTextSize(14); nextWhen.setGravity(Gravity.RIGHT);
+        nextName = new TextView(this); nextName.setTextColor(Color.WHITE); nextName.setTextSize(19); nextName.setTypeface(Typeface.DEFAULT_BOLD);
+        nextName.setSingleLine(true); nextName.setEllipsize(android.text.TextUtils.TruncateAt.END); nextName.setMaxWidth(dp(380)); nextName.setGravity(Gravity.RIGHT);
+        TextView hint = new TextView(this); hint.setText("اضغط OK للتشغيل · رجوع للإلغاء"); hint.setTextColor(0xFFDCCFD3); hint.setTextSize(13);
+        hint.setTextDirection(View.TEXT_DIRECTION_RTL); hint.setGravity(Gravity.RIGHT);
+        nextCard.addView(nextWhen, new LinearLayout.LayoutParams(-2, -2));
+        nextCard.addView(nextName, new LinearLayout.LayoutParams(-2, -2));
+        nextCard.addView(hint, new LinearLayout.LayoutParams(-2, -2));
+        nextCard.setVisibility(View.GONE);
+        FrameLayout.LayoutParams np = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.RIGHT);
+        np.setMargins(0, 0, dp(32), dp(188));
+        root.addView(nextCard, np);
         setContentView(root);
 
         // start quickly: small buffer before playback begins
@@ -226,7 +263,7 @@ public class PlayerActivity extends Activity {
             @Override public void onPlaybackStateChanged(int s) {
                 spinner.setVisibility(s == Player.STATE_BUFFERING ? View.VISIBLE : View.GONE);
                 if (s == Player.STATE_READY) { error.setVisibility(View.GONE); detectMode(); }
-                if (s == Player.STATE_ENDED && vod) { savePos(); if (chans.size() > 1) switchBy(1); else { showOsd(); } }
+                if (s == Player.STATE_ENDED && vod) { savePos(); if (idx < chans.size() - 1 && !nextCancelled) switchBy(1); else { nextCard.setVisibility(View.GONE); showOsd(); } }
                 h.removeCallbacks(stallWatch);
                 if (s == Player.STATE_BUFFERING) h.postDelayed(stallWatch, 18000);  // frozen mid-stream -> reload once
             }
@@ -250,6 +287,7 @@ public class PlayerActivity extends Activity {
     private final Runnable tick = new Runnable() {
         @Override public void run() {
             refreshBar();
+            updateNext();
             if (++saveCnt >= 10) { saveCnt = 0; savePos(); }
             h.postDelayed(this, 500);
         }
@@ -264,35 +302,134 @@ public class PlayerActivity extends Activity {
         refreshSub();
     }
 
+    private GradientDrawable glass(int radius) {
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xCC3A2430, 0xB81C0E18});
+        g.setCornerRadius(dp(radius));
+        g.setStroke(dp(1), 0x40FFFFFF);
+        return g;
+    }
+
+    /** left: tracks and list, middle: transport, right: more */
     private void buildControls() {
         btns.clear();
         btnRow.removeAllViews();
         barRow.setVisibility(vod ? View.VISIBLE : View.GONE);
         liveBadge.setVisibility(vod ? View.GONE : View.VISIBLE);
-        if (!vod) barFocus = false;
+        if (!vod) { barFocus = false; endsAt.setVisibility(View.GONE); }
         boolean many = chans.size() > 1;
-        if (many) addBtn(new Btn(T_PREV, null, () -> switchBy(-1)));
-        if (vod) addBtn(new Btn(T_BACK, null, () -> seekBy(-10000)));
+        LinearLayout left = group(Gravity.LEFT), mid = group(Gravity.CENTER), right = group(Gravity.RIGHT);
+        btnRow.addView(left, new LinearLayout.LayoutParams(0, -2, 1f));
+        btnRow.addView(mid, new LinearLayout.LayoutParams(-2, -2));
+        btnRow.addView(right, new LinearLayout.LayoutParams(0, -2, 1f));
+        addBtn(left, new Btn(T_PILL, "الصوت والترجمة", this::tracksDialog));
+        if (many && !live) addBtn(left, new Btn(T_PILL, vod ? "الحلقات" : "القنوات", this::listDialog));
+        if (many) addBtn(mid, new Btn(T_PREV, null, () -> switchBy(-1)));
+        if (vod) addBtn(mid, new Btn(T_BACK, null, () -> seekBy(-10000)));
         playBtn = new Btn(T_PLAY, null, this::togglePlay);
-        addBtn(playBtn);
-        if (vod) addBtn(new Btn(T_FWD, null, () -> seekBy(10000)));
-        if (many) addBtn(new Btn(T_NEXT, null, () -> switchBy(1)));
+        addBtn(mid, playBtn);
+        if (vod) addBtn(mid, new Btn(T_FWD, null, () -> seekBy(10000)));
+        if (many) addBtn(mid, new Btn(T_NEXT, null, () -> switchBy(1)));
+        addBtn(right, new Btn(T_PILL, "المزيد", this::moreDialog));
         fi = btns.indexOf(playBtn);
-        View sp = new View(this);
-        btnRow.addView(sp, new LinearLayout.LayoutParams(0, 1, 1f));
-        addBtn(new Btn(T_PILL, "الصوت", this::nextAudio));
-        addBtn(new Btn(T_PILL, "الترجمة", this::nextText));
-        addBtn(new Btn(T_PILL, "الحجم", this::cycleAspect));
-        addBtn(new Btn(T_PILL, "مشغّل", this::cycleMime));
-        addBtn(new Btn(T_PILL, "خارجي", this::openExternal));
         updateSel();
     }
 
-    private void addBtn(Btn b) {
+    private LinearLayout group(int gravity) {
+        LinearLayout l = new LinearLayout(this);
+        l.setOrientation(LinearLayout.HORIZONTAL);
+        l.setGravity(gravity | Gravity.CENTER_VERTICAL);
+        return l;
+    }
+
+    private void addBtn(LinearLayout row, Btn b) {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
-        lp.rightMargin = dp(10);
-        btnRow.addView(b, lp);
+        lp.leftMargin = dp(5); lp.rightMargin = dp(5);
+        row.addView(b, lp);
         btns.add(b);
+    }
+
+    // ---------------------------------------------------------------- menus and the next-episode card
+
+    private interface Pick { void accept(int i); }
+
+    private void showMenu(String head, CharSequence[] items, int checked, final Pick pick) {
+        AlertDialog.Builder b = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(head);
+        if (checked >= 0) b.setSingleChoiceItems(items, checked, (d, i) -> { d.dismiss(); pick.accept(i); });
+        else b.setItems(items, (d, i) -> pick.accept(i));
+        dialog = b.create();
+        dialog.setOnDismissListener(d -> { dialog = null; showOsd(); });
+        h.removeCallbacks(hideOsd);
+        dialog.show();
+        if (dialog.getListView() != null) dialog.getListView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+    }
+
+    private List<Tracks.Group> tracksOf(int type) {
+        List<Tracks.Group> a = new ArrayList<>();
+        for (Tracks.Group g : player.getCurrentTracks().getGroups()) if (g.getType() == type) a.add(g);
+        return a;
+    }
+
+    private static String langName(Tracks.Group g, int n) {
+        String l = g.getMediaTrackGroup().getFormat(0).language;
+        if (l == null || l.equals("und")) return String.valueOf(n);
+        String d = new java.util.Locale(l).getDisplayLanguage(new java.util.Locale("ar"));
+        return d.isEmpty() ? l : d;
+    }
+
+    private void tracksDialog() {
+        final List<Tracks.Group> au = tracksOf(C.TRACK_TYPE_AUDIO), tx = tracksOf(C.TRACK_TYPE_TEXT);
+        List<CharSequence> items = new ArrayList<>();
+        for (int i = 0; i < au.size(); i++) items.add("الصوت: " + langName(au.get(i), i + 1));
+        items.add("الترجمة: مقفولة");
+        for (int i = 0; i < tx.size(); i++) items.add("الترجمة: " + langName(tx.get(i), i + 1));
+        showMenu("الصوت والترجمة", items.toArray(new CharSequence[0]), -1, i -> {
+            TrackSelectionParameters.Builder tb = player.getTrackSelectionParameters().buildUpon();
+            if (i < au.size()) { audioIdx = i; tb.setOverrideForType(new TrackSelectionOverride(au.get(i).getMediaTrackGroup(), 0)); }
+            else if (i == au.size()) { textIdx = -1; tb.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true); }
+            else {
+                textIdx = i - au.size() - 1;
+                tb.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false).setOverrideForType(new TrackSelectionOverride(tx.get(textIdx).getMediaTrackGroup(), 0));
+            }
+            player.setTrackSelectionParameters(tb.build());
+        });
+    }
+
+    private void listDialog() {
+        CharSequence[] items = new CharSequence[chans.size()];
+        for (int i = 0; i < chans.size(); i++) items[i] = vod ? shortName(chans.get(i)[0]) : chans.get(i)[0];
+        showMenu(vod ? "الحلقات" : "القنوات", items, idx, i -> { if (i != idx) switchBy(i - idx); });
+    }
+
+    private void moreDialog() {
+        showMenu("المزيد", new CharSequence[]{ASPECT_NAMES[aspect], "نوع المشغّل: " + MIME_NAMES[mimeMode], "تشغيل بمشغّل خارجي"}, -1, i -> {
+            if (i == 0) cycleAspect(); else if (i == 1) cycleMime(); else openExternal();
+        });
+    }
+
+    /** the part of "Series · S1 E7 · title" after the series name */
+    private static String shortName(String n) {
+        int i = n.indexOf(" · ");
+        return i < 0 ? n : n.substring(i + 3);
+    }
+
+    private void updateNext() {
+        if (player == null) return;
+        long d = player.getDuration(), rem = d - player.getCurrentPosition();
+        boolean near = vod && !live && idx < chans.size() - 1 && d > 60000 && rem > 0 && rem <= 10500 && player.getPlayWhenReady();
+        if (!near) {
+            if (rem > 10500) nextCancelled = false;
+            nextCard.setVisibility(View.GONE);
+            return;
+        }
+        if (nextCancelled) return;
+        String n = chans.get(idx + 1)[0];
+        nextWhen.setText((n.contains(" ح") ? "الحلقة التالية" : "التالي") + " بعد " + ((rem + 999) / 1000) + " ثواني");
+        nextName.setText(shortName(n));
+        if (nextCard.getVisibility() != View.VISIBLE) {
+            nextCard.setVisibility(View.VISIBLE);
+            h.removeCallbacks(hideOsd);
+            ctrl.setVisibility(View.GONE);
+        }
     }
 
     private void updateSel() {
@@ -312,7 +449,12 @@ public class PlayerActivity extends Activity {
     }
 
     private void refreshSub() {
-        String s = chans.size() > 1 ? (idx + 1) + " / " + chans.size() : "";
+        if (chans.isEmpty()) return;
+        String name = chans.get((idx % chans.size() + chans.size()) % chans.size())[0];
+        int cut = name.indexOf(" · ");
+        title.setText(cut < 0 ? name : name.substring(0, cut));
+        String s = cut < 0 ? "" : name.substring(cut + 3);
+        if (chans.size() > 1) s += (s.isEmpty() ? "" : "   ·   ") + (idx + 1) + " / " + chans.size();
         if (videoH > 0) s += (s.isEmpty() ? "" : "   ·   ") + videoH + "p";
         sub.setText(s);
         sub.setVisibility(s.isEmpty() ? View.GONE : View.VISIBLE);
@@ -323,12 +465,15 @@ public class PlayerActivity extends Activity {
         long d = player.getDuration(), p = player.getCurrentPosition();
         if (d <= 0) return;
         bar.set(p, player.getBufferedPosition(), d);
-        tCur.setText(fmt(p)); tDur.setText(fmt(d));
+        tCur.setText(fmt(p)); tDur.setText("-" + fmt(d - p));
+        String at = new java.text.SimpleDateFormat("h:mm a", new java.util.Locale("ar")).format(new java.util.Date(System.currentTimeMillis() + d - p));
+        endsAt.setText("ينتهي " + at);
+        endsAt.setVisibility(View.VISIBLE);
     }
 
     private static String fmt(long ms) {
         long s = Math.max(0, ms) / 1000, hh = s / 3600, mm = (s % 3600) / 60, ss = s % 60;
-        return hh > 0 ? String.format("%d:%02d:%02d", hh, mm, ss) : String.format("%02d:%02d", mm, ss);
+        return hh > 0 ? String.format(java.util.Locale.US, "%d:%02d:%02d", hh, mm, ss) : String.format(java.util.Locale.US, "%02d:%02d", mm, ss);
     }
 
     private void togglePlay() {
@@ -392,8 +537,9 @@ public class PlayerActivity extends Activity {
         idx = (idx % chans.size() + chans.size()) % chans.size();
         lastIndex = live ? -1 : idx;
         String url = chans.get(idx)[1];
-        title.setText(chans.get(idx)[0]);
         videoH = 0;
+        nextCancelled = false;
+        nextCard.setVisibility(View.GONE);
         refreshSub();
         if (firstItem) { firstItem = false; try { startMs = Long.parseLong(chans.get(idx)[2]); } catch (Exception e) { startMs = 0; } }
         else startMs = savedStart(url);
@@ -441,22 +587,6 @@ public class PlayerActivity extends Activity {
         toast("الصوت " + (audioIdx + 1) + " من " + a.size() + (lang != null ? " (" + lang + ")" : ""));
     }
 
-    private void nextText() {
-        List<Tracks.Group> t = new ArrayList<>();
-        for (Tracks.Group g : player.getCurrentTracks().getGroups()) if (g.getType() == C.TRACK_TYPE_TEXT) t.add(g);
-        if (t.isEmpty()) { toast("مفيش ترجمة في الفيديو ده"); return; }
-        textIdx++;
-        if (textIdx >= t.size()) textIdx = -1;
-        TrackSelectionParameters.Builder tb = player.getTrackSelectionParameters().buildUpon();
-        if (textIdx < 0) { tb.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true); toast("الترجمة: مقفولة"); }
-        else {
-            tb.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false).setOverrideForType(new TrackSelectionOverride(t.get(textIdx).getMediaTrackGroup(), 0));
-            String lang = t.get(textIdx).getMediaTrackGroup().getFormat(0).language;
-            toast("الترجمة " + (textIdx + 1) + " من " + t.size() + (lang != null ? " (" + lang + ")" : ""));
-        }
-        player.setTrackSelectionParameters(tb.build());
-    }
-
     private void recall() {
         if (live || prevIdx < 0 || prevIdx == idx) return;
         int go = prevIdx; switchBy(go - idx);
@@ -469,7 +599,8 @@ public class PlayerActivity extends Activity {
         if (d != 0) prevIdx = idx;
         idx += d;
         idx = (idx % chans.size() + chans.size()) % chans.size();
-        title.setText(chans.get(idx)[0]);
+        nextCancelled = false;
+        nextCard.setVisibility(View.GONE);
         refreshSub();
         buildControls();
         showOsd();
@@ -484,7 +615,6 @@ public class PlayerActivity extends Activity {
     @Override
     protected void onStart() {
         super.onStart();
-        if (!chans.isEmpty()) title.setText(chans.get((idx % chans.size() + chans.size()) % chans.size())[0]);
         refreshSub();
         showOsd();
     }
@@ -493,6 +623,19 @@ public class PlayerActivity extends Activity {
 
     /** keys sent from the phone remote */
     public void remote(String k) {
+        if (dialog != null && dialog.isShowing()) {
+            ListView lv = dialog.getListView();
+            int p = Math.max(0, lv.getSelectedItemPosition());
+            if (k.equals("U")) lv.setSelection(Math.max(0, p - 1));
+            else if (k.equals("D")) lv.setSelection(Math.min(lv.getCount() - 1, p + 1));
+            else if (k.equals("C")) lv.performItemClick(null, p, lv.getItemIdAtPosition(p));
+            else if (k.equals("B") || k.equals("HOME")) dialog.dismiss();
+            return;
+        }
+        if (nextCard.getVisibility() == View.VISIBLE && ctrl.getVisibility() != View.VISIBLE) {
+            if (k.equals("C")) { switchBy(1); return; }
+            if (k.equals("B")) { nextCancelled = true; nextCard.setVisibility(View.GONE); return; }
+        }
         switch (k) {
             case "U": case "CU": if (vod) { showOsd(); } else switchBy(-1); break;
             case "D": case "CD": if (vod) { showOsd(); } else switchBy(1); break;
@@ -546,6 +689,10 @@ public class PlayerActivity extends Activity {
         if (e.getAction() != KeyEvent.ACTION_DOWN) return super.dispatchKeyEvent(e);
         int code = e.getKeyCode();
         boolean on = ctrl.getVisibility() == View.VISIBLE;
+        if (nextCard.getVisibility() == View.VISIBLE && !on) {
+            if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER || code == KeyEvent.KEYCODE_NUMPAD_ENTER) { switchBy(1); return true; }
+            if (code == KeyEvent.KEYCODE_BACK) { nextCancelled = true; nextCard.setVisibility(View.GONE); return true; }
+        }
         if (code >= KeyEvent.KEYCODE_0 && code <= KeyEvent.KEYCODE_9) { digit((char) ('0' + code - KeyEvent.KEYCODE_0)); return true; }
         switch (code) {
             case KeyEvent.KEYCODE_BACK:
@@ -594,6 +741,7 @@ public class PlayerActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (live) { liveDone = true; lastIndex = -1; }
+        if (dialog != null) { dialog.setOnDismissListener(null); dialog.dismiss(); }
         h.removeCallbacksAndMessages(null); player.release(); super.onDestroy();
     }
 
@@ -614,20 +762,21 @@ public class PlayerActivity extends Activity {
         void run() { if (act != null) act.run(); }
 
         @Override protected void onMeasure(int w, int hh) {
-            if (type == T_PILL) { p.setTextSize(dp(15)); setMeasuredDimension((int) p.measureText(label) + dp(40), dp(42)); }
-            else { int s = type == T_PLAY ? dp(68) : dp(52); setMeasuredDimension(s, s); }
+            if (type == T_PILL) { p.setTextSize(dp(15)); setMeasuredDimension((int) p.measureText(label) + dp(36), dp(42)); }
+            else { int s = type == T_PLAY ? dp(72) : dp(52); setMeasuredDimension(s, s); }
         }
 
         @Override protected void onDraw(Canvas c) {
             float w = getWidth(), h = getHeight(), cx = w / 2, cy = h / 2;
+            float r = Math.min(w, h) / 2 - dp(4);
             p.setStyle(Paint.Style.FILL);
-            p.setColor(sel ? YEL : (type == T_PLAY ? 0xCC3A3012 : 0x99000000));
-            if (type == T_PILL) c.drawRoundRect(new RectF(0, 0, w, h), h / 2, h / 2, p); else c.drawCircle(cx, cy, Math.min(w, h) / 2, p);
-            if (!sel) {
-                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(dp(2)); p.setColor(type == T_PLAY ? YEL : 0x55FFFFFF);
-                if (type == T_PILL) c.drawRoundRect(new RectF(dp(1), dp(1), w - dp(1), h - dp(1)), h / 2, h / 2, p); else c.drawCircle(cx, cy, Math.min(w, h) / 2 - dp(1), p);
+            p.setColor(sel ? Color.WHITE : (type == T_PLAY ? 0x55FFFFFF : 0x2EFFFFFF));
+            if (type == T_PILL) c.drawRoundRect(new RectF(0, dp(2), w, h - dp(2)), h / 2, h / 2, p); else c.drawCircle(cx, cy, r, p);
+            if (type != T_PILL) {
+                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(dp(sel ? 3 : 1)); p.setColor(sel ? 0x88FFFFFF : 0x55FFFFFF);
+                c.drawCircle(cx, cy, sel ? r + dp(2) : r, p);
             }
-            int ic = sel ? DARK : (type == T_PLAY ? YEL : Color.WHITE);
+            int ic = sel ? DARK : Color.WHITE;
             p.setStyle(Paint.Style.FILL); p.setColor(ic);
             float s = Math.min(w, h) * 0.22f;
             switch (type) {
@@ -684,8 +833,9 @@ public class PlayerActivity extends Activity {
             if (dur > 0) {
                 p.setColor(0x88FFFFFF); c.drawRoundRect(new RectF(0, cy - th / 2, w * Math.min(1f, (float) buf / dur), cy + th / 2), th / 2, th / 2, p);
                 float x = w * Math.min(1f, (float) cur / dur);
-                p.setColor(YEL); c.drawRoundRect(new RectF(0, cy - th / 2, x, cy + th / 2), th / 2, th / 2, p);
-                if (sel) { p.setColor(Color.WHITE); c.drawCircle(x, cy, dp(11), p); p.setColor(YEL); c.drawCircle(x, cy, dp(7), p); }
+                p.setColor(Color.WHITE); c.drawRoundRect(new RectF(0, cy - th / 2, x, cy + th / 2), th / 2, th / 2, p);
+                c.drawCircle(x, cy, dp(sel ? 11 : 6), p);
+                if (sel) { p.setColor(GOLD); c.drawCircle(x, cy, dp(6), p); }
             }
         }
     }

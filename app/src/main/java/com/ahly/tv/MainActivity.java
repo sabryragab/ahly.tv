@@ -153,6 +153,60 @@ public class MainActivity extends Activity {
             }).start();
         }
 
+        /** like fetchRaw, but keeps a copy on the TV: a fresh copy (younger than maxAgeSec) is reused
+         *  without asking the provider again, and an old copy is served if the provider refuses or is down. */
+        @JavascriptInterface
+        public void fetchCached(final String token, final String url, final int maxAgeSec) {
+            new Thread(() -> {
+                File f = new File(listCacheDir(), sha1(url));
+                try {
+                    String txt = null;
+                    if (maxAgeSec > 0 && f.isFile() && System.currentTimeMillis() - f.lastModified() < maxAgeSec * 1000L) txt = readText(f);
+                    if (txt == null || txt.isEmpty()) {
+                        try {
+                            txt = netGetText(url, 180000);
+                            String t = txt.trim();
+                            if (!(t.startsWith("{") || t.startsWith("["))) throw new Exception("السيرفر مردّش بشكل صحيح");
+                            try (FileOutputStream out = new FileOutputStream(f)) { out.write(txt.getBytes(StandardCharsets.UTF_8)); }
+                        } catch (Exception e) {
+                            if (!f.isFile()) throw e;
+                            txt = readText(f);
+                        }
+                    }
+                    writeNet(token, txt);
+                    js("window.onNetFetch&&window.onNetFetch(" + JSONObject.quote(token) + ",true,'')");
+                } catch (Exception e) {
+                    js("window.onNetFetch&&window.onNetFetch(" + JSONObject.quote(token) + ",false," + JSONObject.quote(String.valueOf(e.getMessage())) + ")");
+                }
+            }).start();
+        }
+
+        @JavascriptInterface
+        public void clearCache() {
+            File[] all = listCacheDir().listFiles();
+            if (all != null) for (File f : all) f.delete();
+        }
+
+        private File listCacheDir() {
+            File d = new File(getCacheDir(), "lists");
+            d.mkdirs();
+            return d;
+        }
+
+        private String sha1(String s) {
+            try {
+                StringBuilder b = new StringBuilder();
+                for (byte x : java.security.MessageDigest.getInstance("SHA-1").digest(s.getBytes(StandardCharsets.UTF_8))) b.append(String.format("%02x", x & 0xff));
+                return b.toString();
+            } catch (Exception e) { return String.valueOf(s.hashCode()); }
+        }
+
+        private String readText(File f) throws java.io.IOException {
+            byte[] b = new byte[(int) f.length()];
+            try (FileInputStream in = new FileInputStream(f)) { int off = 0; while (off < b.length) { int n = in.read(b, off, b.length - off); if (n < 0) break; off += n; } }
+            return new String(b, StandardCharsets.UTF_8);
+        }
+
         @JavascriptInterface
         public void fetchPl(final String token, final String url) {
             new Thread(() -> {
