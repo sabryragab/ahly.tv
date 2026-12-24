@@ -293,6 +293,10 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> { if (preview != null) preview.layout((int) (x * sc), (int) (y * sc), (int) (w * sc), (int) (h * sc)); });
         }
 
+        /** the background chosen in the settings, so the player panels match it */
+        @JavascriptInterface
+        public void setLook(String look) { PlayerActivity.look = look; }
+
         @JavascriptInterface
         public void previewStop() { runOnUiThread(() -> { if (preview != null) preview.stop(); }); }
 

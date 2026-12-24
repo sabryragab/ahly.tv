@@ -90,6 +90,9 @@ public class PlayerActivity extends Activity {
         try { c.getSharedPreferences("pos", Context.MODE_PRIVATE).edit().remove(url).apply(); } catch (Exception ignored) { }
     }
 
+    static String look = "navy";
+    private LinearLayout drawer;
+    private ListView drawerList;
     private boolean live = false;          // a scheduled live broadcast (no zapping, closes itself)
     private boolean vod = false;           // the current item has a known length and can be sought
     private boolean firstItem = true;
@@ -303,7 +306,7 @@ public class PlayerActivity extends Activity {
     }
 
     private GradientDrawable glass(int radius) {
-        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xCC3A2430, 0xB81C0E18});
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR, look.equals("maroon") ? new int[]{0xD96A2032, 0xD0321019} : new int[]{0xD922365A, 0xD0101A2E});
         g.setCornerRadius(dp(radius));
         g.setStroke(dp(1), 0x40FFFFFF);
         return g;
@@ -394,10 +397,60 @@ public class PlayerActivity extends Activity {
         });
     }
 
+    /** episodes or channels in a side panel, so the picture stays visible while choosing */
     private void listDialog() {
-        CharSequence[] items = new CharSequence[chans.size()];
-        for (int i = 0; i < chans.size(); i++) items[i] = vod ? shortName(chans.get(i)[0]) : chans.get(i)[0];
-        showMenu(vod ? "الحلقات" : "القنوات", items, idx, i -> { if (i != idx) switchBy(i - idx); });
+        closeDrawer();
+        h.removeCallbacks(hideOsd);
+        ctrl.setVisibility(View.GONE);
+        drawer = new LinearLayout(this);
+        drawer.setOrientation(LinearLayout.VERTICAL);
+        drawer.setPadding(dp(16), dp(18), dp(16), dp(12));
+        drawer.setBackgroundColor(look.equals("maroon") ? 0xF0321019 : 0xF00E172A);
+        TextView head = new TextView(this);
+        head.setText(vod ? "الحلقات" : "القنوات");
+        head.setTextColor(Color.WHITE); head.setTextSize(22); head.setTypeface(Typeface.DEFAULT_BOLD);
+        head.setGravity(Gravity.RIGHT); head.setPadding(0, 0, dp(8), dp(12));
+        drawer.addView(head, new LinearLayout.LayoutParams(-1, -2));
+        drawerList = new ListView(this);
+        drawerList.setDivider(null);
+        drawerList.setSelector(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+        final android.widget.BaseAdapter ad = new android.widget.BaseAdapter() {
+            @Override public int getCount() { return chans.size(); }
+            @Override public Object getItem(int i) { return i; }
+            @Override public long getItemId(int i) { return i; }
+            @Override public View getView(int i, View v, android.view.ViewGroup parent) {
+                TextView t = v instanceof TextView ? (TextView) v : new TextView(PlayerActivity.this);
+                boolean sel = i == drawerList.getSelectedItemPosition();
+                String n = vod ? shortName(chans.get(i)[0]) : (i + 1) + ".  " + chans.get(i)[0];
+                t.setText(i == idx ? "▶  " + n : n);
+                t.setTextSize(17); t.setMaxLines(2); t.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+                t.setTextDirection(View.TEXT_DIRECTION_RTL);
+                t.setPadding(dp(16), dp(12), dp(16), dp(12));
+                t.setTextColor(sel ? DARK : i == idx ? GOLD : Color.WHITE);
+                GradientDrawable g = new GradientDrawable(); g.setCornerRadius(dp(14)); g.setColor(sel ? GOLD : 0x12FFFFFF);
+                t.setBackground(g);
+                return t;
+            }
+        };
+        drawerList.setAdapter(ad);
+        drawerList.setDividerHeight(dp(6));
+        drawerList.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(android.widget.AdapterView<?> a, View v, int p, long id) { ad.notifyDataSetChanged(); }
+            @Override public void onNothingSelected(android.widget.AdapterView<?> a) { }
+        });
+        drawerList.setOnItemClickListener((a, v, p, id) -> { closeDrawer(); if (p != idx) switchBy(p - idx); else showOsd(); });
+        drawer.addView(drawerList, new LinearLayout.LayoutParams(-1, 0, 1f));
+        int w = (int) (getResources().getDisplayMetrics().widthPixels * 0.36f);
+        ((FrameLayout) ctrl.getParent()).addView(drawer, new FrameLayout.LayoutParams(w, -1, Gravity.LEFT));
+        drawerList.setFocusableInTouchMode(true);
+        drawerList.requestFocus();
+        drawerList.setSelection(idx);
+    }
+
+    private void closeDrawer() {
+        if (drawer == null) return;
+        ((FrameLayout) drawer.getParent()).removeView(drawer);
+        drawer = null; drawerList = null;
     }
 
     private void moreDialog() {
@@ -632,6 +685,15 @@ public class PlayerActivity extends Activity {
             else if (k.equals("B") || k.equals("HOME")) dialog.dismiss();
             return;
         }
+        if (drawer != null) {
+            int p = Math.max(0, drawerList.getSelectedItemPosition());
+            if (k.equals("U")) drawerList.setSelection(Math.max(0, p - 1));
+            else if (k.equals("D")) drawerList.setSelection(Math.min(chans.size() - 1, p + 1));
+            else if (k.equals("C")) drawerList.performItemClick(null, p, p);
+            else if (k.equals("B") || k.equals("L") || k.equals("R")) { closeDrawer(); showOsd(); }
+            else if (k.equals("HOME")) finish();
+            return;
+        }
         if (nextCard.getVisibility() == View.VISIBLE && ctrl.getVisibility() != View.VISIBLE) {
             if (k.equals("C")) { switchBy(1); return; }
             if (k.equals("B")) { nextCancelled = true; nextCard.setVisibility(View.GONE); return; }
@@ -686,6 +748,14 @@ public class PlayerActivity extends Activity {
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
+        if (drawer != null) {
+            int c = e.getKeyCode();
+            if (c == KeyEvent.KEYCODE_BACK || c == KeyEvent.KEYCODE_DPAD_LEFT || c == KeyEvent.KEYCODE_DPAD_RIGHT) {
+                if (e.getAction() == KeyEvent.ACTION_UP) { closeDrawer(); showOsd(); }
+                return true;
+            }
+            return super.dispatchKeyEvent(e);   // up, down and OK belong to the list
+        }
         if (e.getAction() != KeyEvent.ACTION_DOWN) return super.dispatchKeyEvent(e);
         int code = e.getKeyCode();
         boolean on = ctrl.getVisibility() == View.VISIBLE;

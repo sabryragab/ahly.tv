@@ -901,6 +901,89 @@ html:not(.t-light) .tab[aria-selected="true"] svg.i{box-shadow:0 0 0 .2vw #ffc72
 html:not(.t-light) .tab:focus{color:#ffc72c!important}
 html:not(.t-light) .tab:focus svg.i{box-shadow:0 0 0 .3vw #ffc72c,0 1vw 2vw rgba(0,0,0,.6)}
 .hubrow .chip>*,.qb>*,.btn>svg.i{display:inline-block;vertical-align:middle}
+
+/* ================= v6: three looks, poster wall, live list with preview ================= */
+html.lk-navy{--night:#101a2e;--g1:rgba(255,255,255,.1);--g2:rgba(255,255,255,.075);--gl:rgba(255,255,255,.13);--sky:linear-gradient(165deg,#22365a 0%,#16233d 52%,#101a2e 100%);--dockbg:#1b2a47;--dockic:rgba(255,255,255,.09);--dockink:#fff;--card:linear-gradient(150deg,#2c426b,#233759);--mist:#c3cde0}
+html.lk-maroon{--night:#321019;--g1:rgba(255,255,255,.11);--g2:rgba(255,255,255,.08);--gl:rgba(255,255,255,.14);--sky:linear-gradient(165deg,#6a2032 0%,#47141f 52%,#321019 100%);--dockbg:#4d1924;--dockic:rgba(255,255,255,.1);--dockink:#fff;--card:linear-gradient(150deg,#722c3c,#5c202d);--mist:#e8cdd2}
+html.lk-light{--night:#f3eee5;--g1:#fff;--g2:#fff;--gl:rgba(40,30,20,.12);--sky:linear-gradient(165deg,#faf7f1 0%,#f1ece3 100%);--dockbg:#fff;--dockic:#f0ebe2;--dockink:#2a241c;--card:#fff;--mist:#6b6257}
+html[class*="lk-"] body,html[class*="lk-"] #sky{background:var(--sky)}
+html[class*="lk-"] #sky:after,html[class*="lk-"] #sky i{display:none}
+html[class*="lk-"] nav.tabs{background:var(--dockbg);border-color:var(--gl)}
+html[class*="lk-"] .tab svg.i{background:var(--dockic)!important;color:var(--dockink);box-shadow:none}
+html[class*="lk-"] .tab[aria-selected="true"] svg.i,html[class*="lk-"] .tab:focus svg.i{background:#ffc72c!important;color:#1c1200}
+html[class*="lk-"] .tab:focus svg.i{box-shadow:0 0 0 .28vw #ffc72c,0 1vw 2vw rgba(0,0,0,.4)}
+html[class*="lk-"]:not(.glass) .g{background:var(--g1)}
+html[class*="lk-"] .gcard.c0,html[class*="lk-"] .gcard.c1,html[class*="lk-"] .gcard.c2,html[class*="lk-"] .gcard.c3,html[class*="lk-"] .tl.h-live,html[class*="lk-"] .tl.h-movie,html[class*="lk-"] .tl.h-series,html[class*="lk-"] .tl.h-settings{background:var(--card);border-color:var(--gl)}
+html[class*="lk-"] .pdial{background:var(--card)}
+html.lk-light .pdial{background:linear-gradient(145deg,#2a3f68,#16233d)}
+html.lk-light .match{background:linear-gradient(135deg,#7d0a1c,#4a0410)}
+html.lk-light .match,html.lk-light .match *{color:#fff}
+html.lk-light .pdial *{color:#fff}
+html.lk-navy .np,html.lk-navy .ivdetw{background:rgba(22,35,61,.94)}
+html.lk-maroon .np,html.lk-maroon .ivdetw{background:rgba(71,20,31,.94)}
+html.lk-light .np,html.lk-light .ivdetw{background:rgba(255,255,255,.96)}
+html.lk-navy .dbg:after{background:linear-gradient(90deg,rgba(16,26,46,.5),rgba(16,26,46,.96))}
+html.lk-light .dbg:after{background:linear-gradient(90deg,rgba(243,238,229,.6),rgba(243,238,229,.97))}
+html.lk-light .gcard,html.lk-light .tl{color:#231f1a}
+html.lk-light .gcard .ct{background:#f3eee5;border-color:var(--gl)}
+html.lk-light .gcard .ct small{color:#6b6257}
+html.lk-light .gcard .cbar i{background:#ffc72c}
+html.lk-light .chip[aria-pressed="true"],html.lk-light .btn.gold,html.lk-light .btn.on,html.lk-light .dbtn.pri,html.lk-light .gpray .pr.is-next,html.lk-light #prayer-full .pr.is-next,html.lk-light .surah.playing,html.lk-light .vc.on{background:#ffc72c;color:#1c1200;border-color:#ffc72c}
+html.lk-light .gpray .pr.is-next .n,html.lk-light #prayer-full .pr.is-next .n{color:#1c1200}
+html.lk-light [data-nav]:focus,html.lk-light .iv [data-nav]:focus{box-shadow:0 0 0 .3vw #e0a800,0 .8vw 2vw rgba(0,0,0,.2);border-color:#e0a800}
+html.lk-light .chip:focus,html.lk-light .btn:focus,html.lk-light .qb:focus,html.lk-light .dbtn:focus,html.lk-light .vc:focus,html.lk-light .er:focus,html.lk-light .sr:focus,html.lk-light .dep:focus,html.lk-light .surah:focus,html.lk-light .chn:focus{background:#ffc72c!important;color:#1c1200!important}
+
+/* full-screen browse: no header */
+.iv.full .ivh,.iv.full #ip-now{display:none}
+.iv.full{padding:.8vw 1vw 0}
+.iv.full>.ivbody{grid-row:2}
+.ivbrowse.pb{grid-template-columns:22vw 1fr;grid-template-rows:100%;grid-gap:.9vw}
+.ivbrowse.pb>.ivcats,.ivbrowse.lv>.ivcats{grid-column:1;grid-row:1}
+.ivbrowse.pb>.ivgrid{grid-column:2;grid-row:1;min-height:0}
+.ivbrowse.pb>.ivcats{grid-auto-rows:4.8vw;grid-gap:.35vw;background:none;border:0;padding:0}
+.ivbrowse.pb .vc{background:linear-gradient(135deg,var(--g1),var(--g2))}
+.ivbrowse.pb .vc.on{background:#ffc72c!important;color:#1c1200!important;border-right-color:#ffc72c}
+.ivbrowse.pb .vc.on *{color:#1c1200!important}
+.ivbrowse.pb .vc .ic{flex:none;font-size:1.6vw;margin-right:.8vw}
+.ivgrid.g5p{grid-template-columns:repeat(5,1fr);grid-gap:.85vw;padding:.3vw}
+.ivgrid.g5p .mp{height:22.4vw;border-radius:.9vw}
+.ivgrid.g5p>.ivempty{grid-column:1/6}
+.ivbrowse .mp b{padding:0 .5vw;height:5.6vw;max-height:none;display:flex;align-items:center;justify-content:center;text-align:center;background:rgba(5,8,16,.9);font-size:1.15vw;color:#fff}
+.ivbrowse .mp:focus b{background:#ffc72c;color:#1c1200}
+.ivbrowse .mp:focus{-webkit-transform:none;transform:none}
+.mp .rt{position:absolute;right:.5vw;top:.5vw;padding:.1vw .6vw;border-radius:.5vw;background:rgba(5,8,16,.82);color:#fff;font-size:1.05vw;font-weight:700}
+.mp .hrt{position:absolute;left:.5vw;top:.5vw;width:2.2vw;height:2.2vw;line-height:2.2vw;text-align:center;border-radius:50%;background:rgba(5,8,16,.82);color:#fff;font-size:1.25vw}
+.mp .hrt:after{content:"♡"}.mp.isfav .hrt{color:#ffc72c}.mp.isfav .hrt:after{content:"♥"}
+.mp .star{display:none}
+
+.ivbrowse.lv{grid-template-columns:19vw 29vw 1fr;grid-template-rows:100%;grid-gap:1vw}
+.ivbrowse.lv>.ivgrid{grid-column:2;grid-row:1;min-height:0;grid-gap:.3vw;grid-auto-rows:4.3vw}
+.chn{display:block;height:4.3vw;border-radius:.9vw;padding:0 .8vw;text-align:right;color:var(--tx);background:linear-gradient(135deg,var(--g1),var(--g2));border:1px solid var(--gl);overflow:hidden}
+.chn>.bx{display:flex;align-items:center}
+.chn .no{flex:none;width:2.6vw;font-size:1vw;opacity:.7}
+.chn .lg{flex:none;width:3.8vw;height:2.8vw;border-radius:.5vw;background:#fff8e6;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-left:.8vw}
+.chn .lg img{max-width:90%;max-height:90%;object-fit:contain}
+.chn .tx{display:block;flex:1;min-width:0}
+.chn b,.chn small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;unicode-bidi:plaintext;text-align:right;line-height:1.35}
+.chn b{font-size:1.25vw}.chn small{font-size:.85vw;opacity:.7}
+html [data-nav].chn:focus{background:#ffc72c;color:#1c1200}
+.lvpv{grid-column:3;grid-row:1;min-width:0}
+.lvbox{position:relative;height:25vw;border-radius:1.4vw;background:#05080f;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.55);font-size:1.3vw}
+.lvbox em{position:absolute;right:1vw;top:1vw;font-style:normal;font-size:.95vw;font-weight:700;padding:.15vw .9vw;border-radius:1vw;background:#c8102e;color:#fff}
+.lvpv h3{margin:.9vw 0 .7vw;font-size:2.2vw;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext;text-align:right}
+.lvr{display:flex;padding:.6vw 1.1vw;margin-bottom:.4vw;border-radius:.9vw;background:linear-gradient(135deg,var(--g1),var(--g2));font-size:1.15vw}
+.lvr b{flex:none;width:8vw}.lvr span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lvr.on{background:rgba(255,199,44,.18);color:#ffc72c}
+html.lk-light .lvr.on{color:#8a6200}
+.lvhint{font-size:1vw;opacity:.7;margin-top:.5vw}
+html.lk-light .iv{--tx:#231f1a;--mt:#6b6257;--ln:rgba(40,30,20,.12);--cd:#fff;--pu:#8a6200;color:#231f1a}
+html.lk-light .tab,html.lk-light .tab span,html.lk-light .ivbrowse .vc,html.lk-light .ivbrowse .vc b,html.lk-light .ivbrowse .vc small,html.lk-light .lvpv h3,html.lk-light .iv .tl,html.lk-light .iv .tl *,html.lk-light .iv .qb{color:#231f1a}
+html.lk-light .tab[aria-selected="true"] span,html.lk-light .tab:focus span{color:#8a6200}
+html.lk-light .ivbrowse .mp,html.lk-light .ivbrowse .mp *{color:#fff}
+html.lk-light .ivbrowse .mp:focus b{color:#1c1200}
+html.lk-light .iv .hrt,html.lk-light .iv .rt{color:#fff}html.lk-light .iv .isfav .hrt{color:#ffc72c}
+.ivbrowse.lv .vc.on{background:#ffc72c!important;color:#1c1200!important;border-right-color:#ffc72c}
+.ivbrowse.lv .vc.on *{color:#1c1200!important}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1109,6 +1192,8 @@ html:not(.t-light) .tab:focus svg.i{box-shadow:0 0 0 .3vw #ffc72c,0 1vw 2vw rgba
     <div class="row"><button class="btn ghost" data-nav id="base-tog">الخلفية: غامقة</button></div>
     <h2>العرض</h2>
     <div class="row" style="align-items:center"><span class="muted">عدد القنوات في الصف:</span><div class="seg" id="cols-opts"></div></div>
+    <div class="row"><span class="muted">ألوان الخلفية:</span></div>
+    <div class="seg wrap" id="look-chips"></div>
     <div class="row"><button class="btn ghost" data-nav id="glass-tog">تأثير الزجاج: يعمل</button></div>
     <h2>التبويبات</h2>
     <p class="muted" style="margin:0">اقفل اللي مش بتستخدمه، أو حرّكه يمين وشمال.</p>
@@ -1464,7 +1549,7 @@ function renderArc(ms){const c=$("#arc-now");if(!c||!today.fajr)return;let t=(ms
 
 /* ---------- IPTV section: full-screen UI. Data side: playlists, categories, Xtream; UI side: home tiles, browse grids, guide, catch-up, settings ---------- */
 const IP={pl:store.get("ipPl",""),xt:null,xtDone:{},secLoad:"",drill:null,cu:null,acct:"",sec:"live",page:"home",gn:40,shown:0,last:null,items:[],cats:[],cat:0,list:[],idx:0,q:"",loading:false,err:"",from:"home",hm:"live",fk:"",ss:"gen",sig:""};
-const IPS=Object.assign({auto:0,hide:0,fmt:"auto",resume:0},store.get("ipset",{}));
+const IPS=Object.assign({auto:0,hide:0,fmt:"auto",resume:0,prev:1},store.get("ipset",{}));
 const ipSave=()=>store.set("ipset",IPS);
 const ADULT=/adult|xxx|porn|sex\b|18\s*\+|\+\s*18|للكبار|اباح|إباح/i,KIDS=/kids?\b|children|cartoon|toon|junior|baby|disney|nick\b|اطفال|أطفال|كرتون|طفل/i;
 const KL={live:"قنوات",movie:"أفلام",series:"مسلسلات"};
@@ -1480,12 +1565,18 @@ function ipSrc(){if(IP.drill)return IP.drill.items;const p=IP.page,A=ipAll();
   if(p==="search"){const q=IP.q.trim().toLowerCase();return q?A.filter(c=>c.name.toLowerCase().indexOf(q)>=0):[]}
   return[]}
 const ipGrp=c=>(IP.page==="fav"||IP.page==="search")&&!IP.drill?(KL[c.kind]||"قنوات"):c.group;
+const ipIsPb=()=>(IP.page==="movie"||IP.page==="series")&&!IP.drill&&!IP.cu;
+function ipSpecial(sp,all){const by={};all.forEach(c=>{by[c.url]=c});const map=L=>L.filter(x=>(x.kind||kindOf(x))===IP.page).map(x=>by[x.url]||Object.assign({kind:IP.page},x));
+  if(sp==="fav")return map(favs);if(sp==="seen")return map(store.get("ipRecent",[]));
+  return all.some(c=>c.add)?all.slice().sort((a,b)=>(b.add||0)-(a.add||0)).slice(0,100):all.slice(-100).reverse()}
 function ipCompute(keepCat){const all=ipSrc();const counts={},order=[];all.forEach(c=>{const g=ipGrp(c);if(counts[g]==null){counts[g]=0;order.push(g)}counts[g]++});
   const prev=keepCat&&IP.cats[IP.cat]?IP.cats[IP.cat].n:null;
   IP.cats=[{n:"الكل",c:all.length,all:1}].concat(order.map(g=>({n:g,c:counts[g]})));
-  IP.cat=prev?Math.max(0,IP.cats.findIndex(x=>x.n===prev)):0;ipFilter()}
+  if(ipIsPb()){IP.cats[0].n=IP.page==="movie"?"كل الأفلام":"كل المسلسلات";IP.cats=[["fav","المفضلة","★"],["new","أضيف حديثاً","≡"],["seen","شوهد مؤخراً","◉"]].map(x=>({n:x[1],sp:x[0],ic:x[2],c:ipSpecial(x[0],all).length})).concat(IP.cats)}
+  const dflt=Math.max(0,IP.cats.findIndex(x=>x.all));
+  IP.cat=prev!=null?IP.cats.findIndex(x=>x.n===prev):dflt;if(IP.cat<0)IP.cat=dflt;ipFilter()}
 function ipFilter(){const ct=IP.cats[IP.cat]||{all:1},q=IP.q.trim().toLowerCase();let L=ipSrc();
-  if(q)L=L.filter(c=>c.name.toLowerCase().indexOf(q)>=0);if(!ct.all)L=L.filter(c=>ipGrp(c)===ct.n);
+  if(ct.sp)L=ipSpecial(ct.sp,L);if(q)L=L.filter(c=>c.name.toLowerCase().indexOf(q)>=0);if(!ct.all&&!ct.sp)L=L.filter(c=>ipGrp(c)===ct.n);
   IP.list=L;if(view==="iptv")channels=L;ipRender()}
 const ipHue=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))%997;return 24+h%34};
 const ipHM=s=>dtf("ar-EG",{hour:"numeric",minute:"2-digit",timeZone:city.tz}).format(new Date(s*1000));
@@ -1516,9 +1607,9 @@ async function xtLive(x,ui){const r=await Promise.all([xtGet(x,"get_live_categor
   return r[1].map(s=>({name:s.name||"",url:x.base+"/live/"+x.u+"/"+x.p+"/"+s.stream_id+"."+ext,logo:s.stream_icon||"",group:cm[s.category_id]||"أخرى",kind:"live",id:s.stream_id,arch:(+s.tv_archive===1)?(+s.tv_archive_duration||1):0}))}
 async function ipEnsureSec(sec){const x=IP.xt;if(!x||sec==="live"||IP.xtDone[sec]||IP.secLoad===sec)return;const pl=IP.pl;IP.secLoad=sec;ipRender();let items=[];
   try{if(sec==="movie"){const r=await Promise.all([xtGet(x,"get_vod_categories"),xtGet(x,"get_vod_streams")]);const cm=xtCats(r[0]);
-      items=(Array.isArray(r[1])?r[1]:[]).map(s=>({name:s.name||"",url:x.base+"/movie/"+x.u+"/"+x.p+"/"+s.stream_id+"."+(s.container_extension||"mp4"),logo:s.stream_icon||"",group:cm[s.category_id]||"أخرى",kind:"movie",id:s.stream_id,rt:+s.rating||0}))}
+      items=(Array.isArray(r[1])?r[1]:[]).map(s=>({name:s.name||"",url:x.base+"/movie/"+x.u+"/"+x.p+"/"+s.stream_id+"."+(s.container_extension||"mp4"),logo:s.stream_icon||"",group:cm[s.category_id]||"أخرى",kind:"movie",id:s.stream_id,rt:+s.rating||0,add:+s.added||0}))}
     else{const r=await Promise.all([xtGet(x,"get_series_categories"),xtGet(x,"get_series")]);const cm=xtCats(r[0]);
-      items=(Array.isArray(r[1])?r[1]:[]).map(s=>({name:s.name||"",url:"xt-series:"+s.series_id,sid:s.series_id,logo:s.cover||"",group:cm[s.category_id]||"أخرى",kind:"series",rt:+s.rating||0,year:String(s.releaseDate||s.release_date||"").slice(0,4),plot:String(s.plot||"").slice(0,220)}))}
+      items=(Array.isArray(r[1])?r[1]:[]).map(s=>({name:s.name||"",url:"xt-series:"+s.series_id,sid:s.series_id,logo:s.cover||"",group:cm[s.category_id]||"أخرى",kind:"series",rt:+s.rating||0,add:+s.last_modified||0,year:String(s.releaseDate||s.release_date||"").slice(0,4),plot:String(s.plot||"").slice(0,220)}))}
     if(IP.pl!==pl)return;IP.items=IP.items.filter(c=>c.kind!==sec).concat(items);IP.xtDone[sec]=1}
   catch(e){toast("مقدرتش أحمّل "+(sec==="movie"?"الأفلام":"المسلسلات")+": "+((e&&e.message)||""))}
   IP.secLoad="";ipCompute(true)}
@@ -1550,7 +1641,7 @@ function ipGo(p){IP.page=p;IP.det=null;IP.drill=null;IP.cu=null;IP.q="";$("#ip-q
   ipFocusFirst()}
 function ipFocusFirst(){setTimeout(()=>{if(view!=="iptv"||$("#iv").hidden)return;const b=$("#iv-body");let t=null;
   if(IP.det)t=$("#dt-play");else if(IP.page==="home")t=$("#iv-t-"+IP.hm);else if(IP.page==="search")t=$("#ip-q");
-  if(!t)t=b.querySelector(".ivgrid .lt,.ivgrid .mp,.er,.gr,.sr,.ivbtn,.hub .tl")||b.querySelector(".vc.on")||b.querySelector("[data-nav]")||$("#iv-set");focusEl(t)},0)}
+  if(!t)t=b.querySelector(".ivgrid .chn,.ivgrid .lt,.ivgrid .mp,.er,.gr,.sr,.ivbtn,.hub .tl")||b.querySelector(".vc.on")||b.querySelector("[data-nav]")||$("#iv-set");focusEl(t)},0)}
 function ipRefocus(){setTimeout(()=>{if(view!=="iptv"||$("#iv").hidden)return;if(IP.page==="home"||IP.det){ipFocusFirst();return}let t=null;
   const all=$("#iv-body").querySelectorAll("[data-nav]");for(let i=0;i<all.length;i++){if(all[i]._ch&&all[i]._ch.url===IP.fk){t=all[i];break}}
   if(t)focusEl(t);else ipFocusFirst()},0)}
@@ -1653,7 +1744,12 @@ function ipRenderDetail(b){const d=IP.det,c=d.c,i=d.info||{},isS=c.kind==="serie
 /* tiles */
 function ipImg(c,cls){const d=el("div",{class:cls});if(c.logo&&/^https?:/.test(c.logo)){const im=el("img",{alt:"",src:c.logo});im.onerror=()=>im.remove();d.append(im)}return d}
 function ipTileLive(c){const b=el("button",{class:"lt","data-nav":""},ipImg(c,"lg"),el("b",{text:cleanName(c.name)}));b._ch=c;if(isFav(c))b.append(el("span",{class:"star",text:"★"}));b.onclick=()=>ipActivate(c);return b}
-function ipTilePoster(c){const b=el("button",{class:"mp","data-nav":""},ipImg(c,"pi"),el("b",{text:cleanName(c.name)}));b._ch=c;const h=ipHue(c.name||"");b.style.backgroundImage="linear-gradient(160deg,hsl("+h+",45%,26%),hsl("+h+",55%,10%))";if(isFav(c))b.append(el("span",{class:"star",text:"★"}));const pr=ipProg(c);if(pr)b.append(el("span",{class:"pbar"},el("i",{style:"width:"+Math.round(pr*100)+"%"})));b.onclick=()=>ipActivate(c);return b}
+function ipTilePoster(c){let n=cleanName(c.name);if(c.year&&n.indexOf(c.year)<0)n+=" ("+c.year+")";
+  const b=el("button",{class:"mp"+(isFav(c)?" isfav":""),"data-nav":""},ipImg(c,"pi"),el("b",{text:n}));b._ch=c;const h=ipHue(c.name||"");b.style.backgroundImage="linear-gradient(160deg,hsl("+h+",45%,26%),hsl("+h+",55%,10%))";
+  if(+c.rt)b.append(el("span",{class:"rt",text:"★ "+(+c.rt).toFixed(1)}));b.append(el("span",{class:"hrt"}));
+  const pr=ipProg(c);if(pr)b.append(el("span",{class:"pbar"},el("i",{style:"width:"+Math.round(pr*100)+"%"})));b.onclick=()=>ipActivate(c);return b}
+function ipTileCh(c,i){const b=el("button",{class:"chn","data-nav":""},el("span",{class:"no",text:arNum(i+1)}),ipImg(c,"lg"),el("span",{class:"tx"},el("b",{text:cleanName(c.name)}),el("small",{text:c.group||""})));
+  b._ch=c;b.onclick=()=>ipActivate(c);return bx(b)}
 function ipTileEp(c){const b=el("button",{class:"er","data-nav":""},el("span",{class:"pl",text:"▶"}),el("b",{text:cleanName(c.name).replace(IP.drill?IP.drill.name+" · ":"","")}));b._ch=c;b.onclick=()=>ipActivate(c);return bx(b)}
 function ipTileProg(p){const b=el("button",{class:"er","data-nav":""},el("span",{class:"tm",text:ipDay(p.s)+" "+ipHM(p.s)}),el("b",{text:p.t}),el("span",{class:"pl",text:"▶"}));b.onclick=()=>ipCuPlay(p);return bx(b)}
 function ipTileGuide(c){const b=el("button",{class:"gr","data-nav":""},el("span",{class:"gc"},ipImg(c,"lg"),el("b",{text:cleanName(c.name)})),el("span",{class:"pg now"}),el("span",{class:"pg"}),el("span",{class:"pg"}));b._ch=c;b.onclick=()=>ipActivate(c);return bx(b)}
@@ -1667,7 +1763,7 @@ function ipState(){if(!userPl.length)return el("div",{class:"ivstate"},el("b",{t
 function ipHead(){const home=IP.page==="home"&&!IP.det;const ac=$("#iv-acct");ac.hidden=!home||!IP.acct;ac.textContent="● "+IP.acct;$("#iv-back").hidden=home;$("#iv-sub").hidden=!home;$("#iv-sbar").hidden=IP.page!=="search";
   $("#iv-title").textContent=IP.det?cleanName(IP.det.c.name):IP.drill?IP.drill.name:IP.cu?cleanName(IP.cu.ch.name):home?"":(IP_TITLE[IP.page]||"")}
 function ivClock(){const n=new Date();$("#iv-clk").textContent=clockStr(n);$("#iv-date").textContent=dtf("ar-EG",{weekday:"short",day:"numeric",month:"short",timeZone:city.tz}).format(n)}
-function ipRender(){ipPosAll();ipHead();ivClock();const b=$("#iv-body"),p=IP.page;let fi=-1;if(p==="home"&&!IP.det&&b.contains(document.activeElement))fi=Array.prototype.indexOf.call(b.querySelectorAll("[data-nav]"),document.activeElement);
+function ipRender(){ipPosAll();ipHead();$("#iv").classList.toggle("full",!IP.det&&!IP.cu&&!IP.drill&&["movie","series","live"].indexOf(IP.page)>=0&&!ipState());if(IP.page!=="live"||IP.det)lvStop();ivClock();const b=$("#iv-body"),p=IP.page;let fi=-1;if(p==="home"&&!IP.det&&b.contains(document.activeElement))fi=Array.prototype.indexOf.call(b.querySelectorAll("[data-nav]"),document.activeElement);
   const nb=$("#ip-now");nb.hidden=!IP.last||!!IP.det||p==="settings"||p==="search";if(IP.last)$("#ip-now-t").textContent=cleanName(IP.last.c.name||"");
   if(IP.det){IP.sig="";ipRenderDetail(b)}
   else if(p==="settings")ipRenderSettings(b);
@@ -1692,28 +1788,43 @@ function ipHeroEl(){const mk=(id,t,fn)=>{const q=el("button",{class:"dbtn"+(id==
   return el("div",{class:"ivhero",id:"iv-hero"},el("span",{class:"hbg"}),el("div",{class:"hin"},el("h3"),el("div",{class:"hm"}),el("div",{class:"hp"}),el("div",{class:"hb"},
     mk("hr-play","▶  تشغيل",c=>{if(c.kind==="series"){ipActivate(c);return}ipPosAll();const p=ipPosOf(c.url);IP.fk=c.url;ipPlay([c],0,p?p.p:0)}),
     mk("hr-info","التفاصيل",c=>ipActivate(c)),mk("hr-fav","☆  المفضلة",c=>{toggleFav(c);ipHero(c)}))))}
-function ipRenderBrowse(b){const p=IP.page,cu=!!IP.cu;
-  const sig=p+"|"+(IP.drill?IP.drill.name:"")+"|"+(cu?"cu":"")+"|"+IP.cats.length+"|"+(IP.cats[0]?IP.cats[0].c:0);
+function ipRenderBrowse(b){const p=IP.page,cu=!!IP.cu,pb=ipIsPb(),lv=p==="live"&&!IP.drill&&!cu;
+  const sig=p+"|"+(IP.drill?IP.drill.name:"")+"|"+(cu?"cu":"")+"|"+IP.cats.map(c=>c.c).join(",");
   let cats=$("#iv-cats"),g=$("#iv-grid");
-  if(IP.sig!==sig||!g){IP.sig=sig;const w=el("div",{class:"ivbrowse"+(cu?" nocat":"")});cats=null;
+  if(IP.sig!==sig||!g){const had=document.activeElement&&cats?Array.prototype.indexOf.call(cats.children,document.activeElement):-1;
+    IP.sig=sig;const w=el("div",{class:"ivbrowse"+(cu?" nocat":"")+(pb?" pb":"")+(lv?" lv":"")});cats=null;
     if(!cu){cats=el("div",{class:"ivcats",id:"iv-cats"});w.append(cats)}
-    if(!cu&&!IP.drill&&["live","movie","series"].indexOf(p)>=0)w.append(el("div",{class:"ivseg"},...[["live","بث مباشر"],["movie","أفلام"],["series","مسلسلات"]].map(x=>{const q=el("button",{class:x[0]===p?"on":"","data-nav":"",text:x[1]});q.onclick=()=>{if(x[0]!==IP.page){IP.hm=x[0];ipGo(x[0])}};return q})));
-    if(!cu&&!IP.drill&&(p==="movie"||p==="series")){const h=ipHeroEl();h.hidden=true;w.append(h)}
-    g=el("div",{class:"ivgrid",id:"iv-grid"});w.append(g);b.replaceChildren(w);
-    if(cats)cats.replaceChildren(...IP.cats.map((c,i)=>{const r=ipCatRow(c.n,arNum(c.c));r.onclick=()=>{IP.cat=i;IP.idx=0;ipFilter()};return r}))}
+    if(!cu&&!IP.drill&&!pb&&!lv&&["live","movie","series"].indexOf(p)>=0)w.append(el("div",{class:"ivseg"},...[["live","بث مباشر"],["movie","أفلام"],["series","مسلسلات"]].map(x=>{const q=el("button",{class:x[0]===p?"on":"","data-nav":"",text:x[1]});q.onclick=()=>{if(x[0]!==IP.page){IP.hm=x[0];ipGo(x[0])}};return q})));
+    g=el("div",{class:"ivgrid",id:"iv-grid"});w.append(g);if(lv)w.append(lvPanel());b.replaceChildren(w);
+    if(cats)cats.replaceChildren(...IP.cats.map((c,i)=>{const r=pb?bx(el("button",{class:"vc","data-nav":""},el("span",{class:"nm"},el("b",{text:catName(c.n)[0]}),el("small",{text:"العدد: "+arNum(c.c)})),c.ic?el("span",{class:"ic",text:c.ic}):null)):ipCatRow(c.n,arNum(c.c));r.onclick=()=>{IP.cat=i;IP.idx=0;ipFilter()};return r}));
+    if(had>=0&&cats&&cats.children[had])cats.children[had].focus()}
   if(cats)Array.prototype.forEach.call(cats.children,(r,i)=>r.classList.toggle("on",i===IP.cat));
   ipFillGrid(true)}
+/* live: categories, channel list, and a preview of the focused channel */
+let lvT=0,lvKey="",lvOn=false;
+function lvPanel(){return el("div",{class:"lvpv",id:"lv-pv"},el("div",{class:"lvbox",id:"lv-box"},el("span",{id:"lv-st",text:"معاينة القناة"}),el("em",{text:"● مباشر"})),el("h3",{id:"lv-n"}),el("div",{id:"lv-epg"}),el("div",{class:"lvhint",text:"OK للتشغيل ملء الشاشة · OK مطوّل للمفضلة"}))}
+function lvStop(){clearTimeout(lvT);lvKey="";if(lvOn){lvOn=false;if(bridge&&bridge.previewStop)bridge.previewStop()}const st=$("#lv-st");if(st)st.textContent="معاينة القناة"}
+function lvClear(){return view==="iptv"&&!inPlayer&&$("#player").hidden&&$("#adhan").hidden&&$("#nowp").hidden&&$("#saver").hidden&&$("#guest").hidden&&$("#pl-panel").hidden&&!document.hidden}
+function lvShow(c){if(!c||lvKey===c.url||!$("#lv-pv"))return;lvStop();lvKey=c.url;$("#lv-n").textContent=cleanName(c.name);$("#lv-epg").replaceChildren();
+  lvT=setTimeout(()=>{const box=$("#lv-box");if(!box||lvKey!==c.url||!lvClear())return;
+    if(bridge&&bridge.previewPlay&&IPS.prev!==0){const r=box.getBoundingClientRect();lvOn=true;bridge.previewPlay(c.url,r.left,r.top,r.width,r.height,innerWidth)}
+    if(IP.xt&&c.id)ipEpg(c).then(L=>{if(lvKey!==c.url||!$("#lv-epg"))return;const now=Date.now()/1000;
+      $("#lv-epg").replaceChildren(...L.filter(e=>e.e>now).slice(0,3).map((e,i)=>el("div",{class:"lvr"+(i?"":" on")},el("b",{text:ipHM(e.s)}),el("span",{text:e.t}))))},()=>{})},1200)}
+window.onPreviewState=st=>{const e=$("#lv-st");if(e)e.textContent=st==="loading"?"جاري التحميل…":st==="error"?"المعاينة مش متاحة":""};
+/* stop the preview the moment anything else takes the screen; start it again when the list is back */
+setInterval(()=>{const a=document.activeElement,iv=$("#iv");if(!lvClear()||!iv.contains(a)){if(lvKey)lvStop();return}
+  if(!lvKey&&a&&a.classList.contains("chn"))lvShow(a._ch)},700);
 function ipFillGrid(reset){const g=$("#iv-grid");if(!g)return;const p=IP.page,L=IP.cu?IP.cu.progs:IP.list;
-  if(reset){g.replaceChildren();g.scrollTop=0;IP.shown=0;g.className="ivgrid "+(IP.cu||IP.drill||p==="guide"?"g1":(p==="live"||p==="catchup")?"g4":(p==="movie"||p==="series")?"g6":"g5");const hr=$("#iv-hero");if(hr){hr.hidden=!L.length;if(L.length)ipHero(L[0])}
+  if(reset){g.replaceChildren();g.scrollTop=0;IP.shown=0;g.className="ivgrid "+(IP.cu||IP.drill||p==="guide"?"g1":p==="live"?"g1 chl":p==="catchup"?"g4":(p==="movie"||p==="series")?"g5p":"g5");const hr=$("#iv-hero");if(hr){hr.hidden=!L.length;if(L.length)ipHero(L[0])}
     if(!L.length){g.append(el("div",{class:"ivempty",text:IP.secLoad&&["movie","series","kids"].indexOf(p)>=0?"جاري تحميل المحتوى…":p==="search"?(IP.q.trim()?"مفيش نتيجة بالاسم ده":"اكتب اسم قناة أو فيلم أو مسلسل"):p==="fav"?"لسه ما ضفتش حاجة للمفضلة. اضغط OK مطوّل على أي عنصر":p==="catchup"?"القايمة دي مفيهاش قنوات بإعادة مشاهدة":"مفيش حاجة في القسم ده"}));return}
     if(p==="guide"&&!IP.drill&&!IP.xt)g.append(el("div",{class:"ivnote",text:"دليل البرامج بيشتغل مع قوايم Xtream بس"}))}
   const next=L.slice(IP.shown,IP.shown+IP.gn);IP.shown+=next.length;
   if(IP.cu)next.forEach(x=>g.append(ipTileProg(x)));
   else if(p==="guide"&&!IP.drill){const rows=next.map(ipTileGuide);rows.forEach(r=>g.append(r));ipEpgFill(rows)}
-  else next.forEach(c=>g.append(IP.drill?ipTileEp(c):c.kind==="live"?ipTileLive(c):ipTilePoster(c)))}
+  else next.forEach((c,i)=>g.append(IP.drill?ipTileEp(c):p==="live"?ipTileCh(c,IP.shown-next.length+i):c.kind==="live"?ipTileLive(c):ipTilePoster(c)))}
 function ipRows(s){const pl=userPl.find(x=>x.id===IP.pl);
   if(s==="gen")return[{t:"فتح IPTV على آخر قسم زرته",tg:"resume",sub:"بدل الصفحة الرئيسية"},{t:"تشغيل آخر قناة تلقائياً",tg:"auto",sub:"أول ما تفتح التطبيق"}];
-  if(s==="pl")return[{t:"صيغة البث المباشر",sub:"لو قناة مش بتشتغل جرّب صيغة تانية",v:()=>({auto:"تلقائي",hls:"HLS",ts:"TS"})[IPS.fmt],act(){IPS.fmt=IPS.fmt==="auto"?"hls":IPS.fmt==="hls"?"ts":"auto";ipSave();if(IP.pl)ipOpen()}}];
+  if(s==="pl")return[{t:"معاينة القناة قبل فتحها",tg:"prev",sub:"اقفلها لو السيرفر بيرفض أو الاشتراك اتصال واحد"},{t:"صيغة البث المباشر",sub:"لو قناة مش بتشتغل جرّب صيغة تانية",v:()=>({auto:"تلقائي",hls:"HLS",ts:"TS"})[IPS.fmt],act(){IPS.fmt=IPS.fmt==="auto"?"hls":IPS.fmt==="hls"?"ts":"auto";ipSave();if(IP.pl)ipOpen()}}];
   if(s==="par")return[{t:"إخفاء المحتوى +١٨",tg:"hide",sub:"بيخفي الفئات والأسماء المخصّصة للكبار"}];
   if(s==="acc")return[{t:"القايمة الحالية",v:()=>pl?pl.n:"—"},{t:"الاشتراك",v:()=>IP.acct||"—"},{t:"تحديث القايمة",act(){if(bridge&&bridge.clearCache)bridge.clearCache();if(IP.pl)ipOpen()}},{t:"إضافة / تغيير قايمة",act:openAddPanel},
     {t:"مسح الكاش",act(){if(bridge&&bridge.clearCache)bridge.clearCache();Object.keys(plCache).forEach(k=>delete plCache[k]);Object.keys(EPG).forEach(k=>delete EPG[k]);toast("اتمسح الكاش")}}];
@@ -1730,14 +1841,12 @@ $("#iv-search").onclick=()=>{ipGo("search")};
 $("#iv-set").onclick=()=>{ipGo("settings")};
 $("#ip-q").addEventListener("input",()=>{IP.q=$("#ip-q").value;IP.cat=0;IP.idx=0;ipCompute()});
 $("#iv-body").addEventListener("focusin",e=>{const t=e.target;if(!t||!t.closest)return;
-  if(t._ch&&t.closest(".ivgrid"))ipHero(t._ch);
+  if(t._ch&&t.closest(".ivgrid")){ipHero(t._ch);if(t.classList.contains("chn"))lvShow(t._ch)}
   if(t.closest(".ivgrid,.ivcats,.ivdet")){if(t.scrollIntoViewIfNeeded)t.scrollIntoViewIfNeeded(false);else t.scrollIntoView(false)}
   const g=$("#iv-grid");if(g&&g.contains(t)&&!IP.cu&&IP.shown<IP.list.length&&t.parentNode===g){const i=Array.prototype.indexOf.call(g.children,t);if(i>=g.children.length-6)ipFillGrid(false)}
   else if(g&&g.contains(t)&&IP.cu&&IP.shown<IP.cu.progs.length&&t.parentNode===g&&Array.prototype.indexOf.call(g.children,t)>=g.children.length-4)ipFillGrid(false)});
 setInterval(()=>{if(view==="iptv")ivClock()},20000);
-/* the old in-page live preview is gone with the new design; keep the hooks the native side may still call */
-function ipStopPreview(){}
-window.onPreviewState=function(){};
+function ipStopPreview(){lvStop()}
 
 
 /* ---------- screensaver ---------- */
@@ -2157,7 +2266,7 @@ window.tvKey=function(k){
   if(hideSaver())return "ok";
   if(k.charAt(0)==="N"&&k.length===2){typeDigit(k.charAt(1));return "ok"}
   if(k==="MENU"){focusView();return "ok"}
-  if(k==="CL"||k==="RED"){const cur=document.activeElement;if(cur&&cur._ch){toggleFav(cur._ch);return "ok"}if(cur&&cur.dataset&&cur.dataset.pkg){togglePin(cur.dataset.pkg);return "ok"}if(k==="RED")return "ok";k="C"}
+  if(k==="CL"||k==="RED"){const cur=document.activeElement;if(cur&&cur._ch){toggleFav(cur._ch);if(cur.classList.contains("mp")){cur.classList.toggle("isfav",isFav(cur._ch));if(ipIsPb()&&IP.cats[0]&&IP.cats[0].sp==="fav"){IP.cats[0].c=ipSpecial("fav",ipSrc()).length;const sm=document.querySelector("#iv-cats small");if(sm)sm.textContent="العدد: "+arNum(IP.cats[0].c)}}return "ok"}if(cur&&cur.dataset&&cur.dataset.pkg){togglePin(cur.dataset.pkg);return "ok"}if(k==="RED")return "ok";k="C"}
   if(!document.activeElement||document.activeElement===document.body){if(!$("#adhan").hidden)focusSel("#adhan-close");else focusView();if(k!=="C")return "ok"}
   if(!$("#adhan").hidden){if(k==="C")closeAdhan();return "ok"}
   if(!$("#player").hidden){if(k==="U"||k==="CU")playChannel(chIdx-1);else if(k==="D"||k==="CD")playChannel(chIdx+1);else showOsd();return "ok"}
@@ -2234,7 +2343,11 @@ function applyTheme(){const nd=autoTheme?nationalDay():null,id=nd?nd[0]:themeId,
     if(store.get("lightBase",false))de.classList.add("t-light")}
   $("#crest").innerHTML=CREST[t.id]||CREST.ahly;const own=store.get("title","");$("#brand-t").textContent=own||t.t;$("#brand-s").textContent=nd?nd[1]:t.s;
   const fl=$("#flag"),fid=nd?nd[0]:t.flag;if(fid&&FLAGS[fid]){fl.hidden=false;fl.innerHTML=FLAGS[fid]}else fl.hidden=true;
-  themeToday=t.id;applyUserLogo()}
+  themeToday=t.id;applyUserLogo();applyLook()}
+const LOOKS=[["navy","كحلي هادئ","#1f3257"],["maroon","عنابي أهلاوي","#5c1c2b"],["light","فاتح دافئ","#f3eee5"]];
+function applyLook(){const k=store.get("look","navy"),de=document.documentElement;de.className=de.className.split(" ").filter(c=>c.indexOf("lk-")!==0).join(" ");de.classList.add("lk-"+k);
+  if(k==="light")de.classList.add("t-light");if(bridge&&bridge.setLook)bridge.setLook(k);
+  const box=$("#look-chips");if(box)box.replaceChildren(...LOOKS.map(x=>el("button",{class:"chip theme-chip","data-nav":"","aria-pressed":String(x[0]===k),onclick(){store.set("look",x[0]);applyTheme();focusSel("#look-chips [aria-pressed=true]")}},el("i",{style:"background:"+x[2]}),x[1])))}
 function hexA(h,a){const n=parseInt(h.slice(1),16);return "rgba("+(n>>16&255)+","+(n>>8&255)+","+(n&255)+","+a+")"}
 function shade(h,p){let n=parseInt(h.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255;const f=x=>Math.max(0,Math.min(255,Math.round(x+(p<0?x*p:(255-x)*p))));return "#"+((1<<24)+(f(r)<<16)+(f(g)<<8)+f(b)).toString(16).slice(1)}
 let userLogo=store.get("userLogo","");
