@@ -52,6 +52,8 @@ def main():
       page = b.new_page(viewport={"width": 1920, "height": 1080})
       # behave like an older TV WebView: remove newer DOM methods before the app loads
       page.add_init_script("delete Element.prototype.replaceChildren; delete Document.prototype.replaceChildren; delete DocumentFragment.prototype.replaceChildren;")
+      # the run can start at any hour or weekday: keep timed full screens and pop-ups from covering the page
+      page.add_init_script("try{localStorage.setItem('ahlytv:iqFull','false');localStorage.setItem('ahlytv:occOn','false');localStorage.setItem('ahlytv:matchPop','false');localStorage.setItem('ahlytv:adhanOn','false');localStorage.setItem('ahlytv:rem',JSON.stringify({kahf:false,fast:false,white:false,hour:false,ashura:false,salawat:false}))}catch(e){}")
       errors = []
       page.on("pageerror", lambda e: errors.append(str(e)))
       page.goto(PAGE)

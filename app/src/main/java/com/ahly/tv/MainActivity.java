@@ -298,6 +298,49 @@ public class MainActivity extends Activity {
         public void setLook(String look) { PlayerActivity.look = look; }
 
         @JavascriptInterface
+        public String recStart(String name, String url, int minutes) {
+            runOnUiThread(() -> { if (preview != null) preview.stop(); });
+            return Recorder.start(getApplicationContext(), name, url, minutes);
+        }
+
+        @JavascriptInterface
+        public void recStop() { Recorder.stop(); }
+
+        @JavascriptInterface
+        public String recStatus() { return Recorder.status(); }
+
+        @JavascriptInterface
+        public String recList() { return Recorder.list(MainActivity.this); }
+
+        @JavascriptInterface
+        public void recDelete(String path) { Recorder.delete(MainActivity.this, path); }
+
+        @JavascriptInterface
+        public String photos() { return Store.photos(MainActivity.this); }
+
+        @JavascriptInterface
+        public void photoDelete(String url) { Store.deletePhoto(MainActivity.this, url); }
+
+        @JavascriptInterface
+        public String saveBackup(String text, boolean usb) { return Store.saveBackup(MainActivity.this, text, usb); }
+
+        @JavascriptInterface
+        public String loadBackup(boolean usb) { return Store.loadBackup(MainActivity.this, usb); }
+
+        @JavascriptInterface
+        public String backupAt(boolean usb) { return Store.backupAt(MainActivity.this, usb); }
+
+        @JavascriptInterface
+        public String encrypt(String text, String pass) { return Store.encrypt(text, pass); }
+
+        @JavascriptInterface
+        public String decrypt(String text, String pass) { return Store.decrypt(text, pass); }
+
+        /** the sleep timer's «after this episode» choice */
+        @JavascriptInterface
+        public void stopAfterEpisode(boolean on) { PlayerActivity.stopAfter = on; }
+
+        @JavascriptInterface
         public void previewStop() { runOnUiThread(() -> { if (preview != null) preview.stop(); }); }
 
         /** Opens the native full-screen player with the visible channel list. */
@@ -528,6 +571,42 @@ public class MainActivity extends Activity {
                 String t = new String(body, StandardCharsets.UTF_8);
                 String r = callPage("window.typeText?window.typeText(" + JSONObject.quote(t) + "):''");
                 return json(200, "ok".equals(r) ? "{\"ok\":true}" : "{\"ok\":false,\"error\":\"اختار خانة الكتابة على الشاشة الأول\"}");
+            }
+            if (path.equals("/photo") && method.equals("POST")) {
+                boolean ok = Store.addPhoto(this, new String(body, StandardCharsets.UTF_8));
+                return json(200, ok ? "{\"ok\":true}" : "{\"ok\":false,\"error\":\"الصورة مش مقبولة أو الألبوم مليان\"}");
+            }
+            if (path.equals("/msg") && method.equals("POST")) {
+                JSONObject in = new JSONObject(new String(body, StandardCharsets.UTF_8));
+                String r = callPage("window.onFamilyMsg?window.onFamilyMsg(" + JSONObject.quote(in.optString("from")) + "," + JSONObject.quote(in.optString("text")) + "):''");
+                return json(200, "ok".equals(r) ? "{\"ok\":true}" : "{\"ok\":false,\"error\":\"افتح التطبيق على الشاشة وجرّب تاني\"}");
+            }
+            if (path.equals("/bday") && method.equals("POST")) {
+                JSONObject in = new JSONObject(new String(body, StandardCharsets.UTF_8));
+                String r = callPage("window.onBirthday?window.onBirthday(" + JSONObject.quote(in.optString("name")) + "," + JSONObject.quote(in.optString("date")) + "):''");
+                return json(200, "ok".equals(r) ? "{\"ok\":true}" : "{\"ok\":false,\"error\":\"اكتب الاسم والتاريخ\"}");
+            }
+            if (path.equals("/browse")) {
+                String kind = q.get("k"), text = q.get("q");
+                String r = callPage("window.phoneBrowse?window.phoneBrowse(" + JSONObject.quote(kind == null ? "live" : kind) + "," + JSONObject.quote(text == null ? "" : text) + "):''");
+                return json(200, r.isEmpty() ? "{\"wait\":1}" : r);
+            }
+            if (path.equals("/play") && method.equals("POST")) {
+                String i = q.get("i");
+                if (i == null || !i.matches("[0-9]{1,3}")) return json(200, "{\"ok\":false}");
+                String r = callPage("window.phonePlay?window.phonePlay(" + i + "):''");
+                return json(200, "ok".equals(r) ? "{\"ok\":true}" : "{\"ok\":false}");
+            }
+            if (path.equals("/backup") && method.equals("POST")) {
+                JSONObject in = new JSONObject(new String(body, StandardCharsets.UTF_8));
+                String r = callPage("window.backupExport?window.backupExport(" + JSONObject.quote(in.optString("code")) + "):''");
+                if (r.isEmpty()) return json(200, "{\"ok\":false,\"error\":\"افتح صفحة النسخة الاحتياطية على الشاشة واكتب الكود اللي عليها\"}");
+                return json(200, new JSONObject().put("ok", true).put("data", r).toString());
+            }
+            if (path.equals("/restore") && method.equals("POST")) {
+                JSONObject in = new JSONObject(new String(body, StandardCharsets.UTF_8));
+                String r = callPage("window.backupImport?window.backupImport(" + JSONObject.quote(in.optString("code")) + "," + JSONObject.quote(in.optString("data")) + "," + JSONObject.quote(in.optString("pass")) + "):''");
+                return json(200, "ok".equals(r) ? "{\"ok\":true}" : new JSONObject().put("ok", false).put("error", r).toString());
             }
             if (path.equals("/list")) {
                 String r = callPage("window.listPlaylists?window.listPlaylists():'[]'");

@@ -5,6 +5,10 @@ root = Path(__file__).resolve().parent.parent
 src = (root / "app/src/main/assets/index.src.html").read_text(encoding="utf-8")
 az = json.loads((root / "scripts/azkar.json").read_text(encoding="utf-8"))
 bgs = json.loads((root / "scripts/bg.json").read_text(encoding="utf-8"))
+feat = (root / "app/src/main/assets/features.js").read_text(encoding="utf-8")
+css = (root / "app/src/main/assets/features.css").read_text(encoding="utf-8")
+pages = json.loads((root / "scripts/pages.json").read_text(encoding="utf-8"))
+src = src.replace("__FEATURES__", feat).replace("__FCSS__", css).replace("__PAGES__", json.dumps(pages, separators=(",", ":")))
 out = src.replace("__AZKAR__", json.dumps(az, ensure_ascii=False)).replace("__BGS__", json.dumps(bgs, ensure_ascii=False))
 (root / "app/src/main/assets/index.html").write_text(out, encoding="utf-8")
 # guard: CSS/JS features older Android TV browsers lack

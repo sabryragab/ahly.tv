@@ -91,6 +91,7 @@ public class PlayerActivity extends Activity {
     }
 
     static String look = "navy";
+    static volatile boolean stopAfter = false;
     private LinearLayout drawer;
     private ListView drawerList;
     private boolean live = false;          // a scheduled live broadcast (no zapping, closes itself)
@@ -266,7 +267,7 @@ public class PlayerActivity extends Activity {
             @Override public void onPlaybackStateChanged(int s) {
                 spinner.setVisibility(s == Player.STATE_BUFFERING ? View.VISIBLE : View.GONE);
                 if (s == Player.STATE_READY) { error.setVisibility(View.GONE); detectMode(); }
-                if (s == Player.STATE_ENDED && vod) { savePos(); if (idx < chans.size() - 1 && !nextCancelled) switchBy(1); else { nextCard.setVisibility(View.GONE); showOsd(); } }
+                if (s == Player.STATE_ENDED && vod) { savePos(); if (stopAfter) { stopAfter = false; finish(); return; } if (idx < chans.size() - 1 && !nextCancelled) switchBy(1); else { nextCard.setVisibility(View.GONE); showOsd(); } }
                 h.removeCallbacks(stallWatch);
                 if (s == Player.STATE_BUFFERING) h.postDelayed(stallWatch, 18000);  // frozen mid-stream -> reload once
             }
@@ -468,7 +469,7 @@ public class PlayerActivity extends Activity {
     private void updateNext() {
         if (player == null) return;
         long d = player.getDuration(), rem = d - player.getCurrentPosition();
-        boolean near = vod && !live && idx < chans.size() - 1 && d > 60000 && rem > 0 && rem <= 10500 && player.getPlayWhenReady();
+        boolean near = vod && !live && !stopAfter && idx < chans.size() - 1 && d > 60000 && rem > 0 && rem <= 10500 && player.getPlayWhenReady();
         if (!near) {
             if (rem > 10500) nextCancelled = false;
             nextCard.setVisibility(View.GONE);

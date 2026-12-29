@@ -44,7 +44,7 @@ button.go{font:inherit;font-weight:700;color:#fff;background:var(--red);border:0
 </head>
 <body>
 <div class="wrap">
-  <div class="top" style="grid-template-columns:1fr 1fr 1fr"><button data-p="remote" class="on">الريموت</button><button data-p="iptv">قوايم IPTV</button><button data-p="img">الشعار والخلفية</button></div>
+  <div class="top" style="grid-template-columns:repeat(4,1fr)"><button data-p="remote" class="on">الريموت</button><button data-p="iptv">قوايم IPTV</button><button data-p="img">الشعار والخلفية</button><button data-p="browse">تصفّح</button><button data-p="msg">رسالة</button><button data-p="photos">الصور</button><button data-p="backup">نسخة</button></div>
   <div id="p-remote" style="display:grid;gap:16px">
     <div class="keys"><button data-k="HOME">الرئيسية</button><button data-k="B">رجوع</button><button data-k="PP">تشغيل/إيقاف</button></div>
     <div class="pad">
@@ -57,6 +57,27 @@ button.go{font:inherit;font-weight:700;color:#fff;background:var(--red);border:0
     <div class="keys"><button data-k="YELLOW">🟡 مشغّل تاني</button><button data-k="GREEN">🟢 مشغّل خارجي</button><button data-k="BLUE">🔵 لغة الصوت</button></div>
     <div class="digits"><button data-k="N1">1</button><button data-k="N2">2</button><button data-k="N3">3</button><button data-k="N4">4</button><button data-k="N5">5</button><button data-k="N6">6</button><button data-k="N7">7</button><button data-k="N8">8</button><button data-k="N9">9</button><button data-k="N0">0</button></div>
     <form class="typer" id="f-type"><input name="t" placeholder="اكتب هنا وابعته للشاشة" autocomplete="off"><button>ابعت</button></form>
+  </div>
+  <div id="p-browse" hidden style="display:grid;gap:12px">
+    <div class="tabs" id="br-k"><button data-k2="live" class="on">مباشر</button><button data-k2="movie">أفلام</button><button data-k2="series">مسلسلات</button></div>
+    <form class="typer" id="f-br"><input name="q" placeholder="دوّر بالاسم" autocomplete="off"><button>بحث</button></form>
+    <div class="list" id="br-list"></div>
+  </div>
+  <div id="p-msg" hidden style="display:grid;gap:16px">
+    <div><h1>ابعت رسالة للشاشة</h1><p>هتظهر على التلفزيون على طول.</p></div>
+    <form id="f-msg"><label>من<input name="from" maxlength="30" placeholder="ماما"></label><label>الرسالة<input name="text" maxlength="200" required placeholder="الغدا جاهز"></label><button class="go">ابعت</button></form>
+    <div class="keys"><button data-msg="الغدا جاهز">الغدا جاهز</button><button data-msg="الصلاة يا جماعة">الصلاة</button><button data-msg="وقت النوم">وقت النوم</button></div>
+    <form id="f-bday"><label>عيد ميلاد: الاسم<input name="name" maxlength="30" required></label><label>التاريخ<input name="date" type="date" required></label><button class="go">ضيف عيد الميلاد</button></form>
+  </div>
+  <div id="p-photos" hidden style="display:grid;gap:16px">
+    <div><h1>ألبوم العيلة</h1><p>اختار صور من موبايلك تتحفظ على الشاشة.</p></div>
+    <form id="f-ph"><label>الصور<input name="f" type="file" accept="image/*" multiple required></label><button class="go">رفع للشاشة</button></form>
+    <p id="ph-st"></p>
+  </div>
+  <div id="p-backup" hidden style="display:grid;gap:16px">
+    <div><h1>النسخة الاحتياطية</h1><p>افتح «النسخة الاحتياطية» على الشاشة من «المزيد»، واكتب الكود اللي ظاهر.</p></div>
+    <form id="f-bk"><label>كود الشاشة<input name="code" class="ltr" inputmode="numeric" maxlength="6" required></label><button class="go">نزّل النسخة على الموبايل</button></form>
+    <form id="f-rs"><label>كود الشاشة<input name="code" class="ltr" inputmode="numeric" maxlength="6" required></label><label>ملف النسخة<input name="f" type="file" required></label><label>الرقم السري للملف (لو عامل)<input name="pass" class="ltr" inputmode="numeric" maxlength="8"></label><button class="go">استرجع على الشاشة</button></form>
   </div>
   <div id="p-img" hidden style="display:grid;gap:16px">
     <div><h1>الشعار والخلفية</h1><p>ارفع صورة من موبايلك تظهر على الشاشة. استخدم أي صورة من عندك.</p></div>
@@ -122,6 +143,29 @@ async function load(){try{const r=await fetch("/list");const l=await r.json();co
   l.forEach(p=>{const row=document.createElement("div");row.className="row";const s=document.createElement("span");s.textContent=p.n+(p.file?" · ملف":"");
     const b=document.createElement("button");b.textContent="حذف";b.onclick=async()=>{await fetch("/delete?id="+encodeURIComponent(p.id),{method:"POST"});load()};row.append(s,b);box.append(row)})}catch(e){}}
 load();
+document.querySelectorAll(".top button").forEach(b=>b.addEventListener("click",()=>{["browse","msg","photos","backup"].forEach(k=>{$("#p-"+k).hidden=b.dataset.p!==k});if(b.dataset.p==="browse")browse()}));
+const post=async(u,body)=>(await fetch(u,{method:"POST",body:typeof body==="string"?body:JSON.stringify(body)})).json();
+let brK="live",brT=0;
+async function browse(){const box=$("#br-list"),q=$("#f-br").q.value;clearTimeout(brT);
+  try{const j=await (await fetch("/browse?k="+brK+"&q="+encodeURIComponent(q))).json();
+    if(j.wait){box.textContent="جاري التحميل على الشاشة…";brT=setTimeout(browse,2500);return}
+    box.textContent=j.items.length?"":"مفيش نتايج";
+    j.items.forEach((x,i)=>{const r=document.createElement("div");r.className="row";const t=document.createElement("span");t.textContent=x.n;const b=document.createElement("button");b.textContent="▶ شغّل";
+      b.onclick=()=>post("/play?i="+i,"").then(o=>{b.textContent=o.ok?"✓ اتبعت":"مقدرتش"});r.append(t,b);box.append(r)})}catch(e){box.textContent="الشاشة مش بترد"}}
+document.querySelectorAll("#br-k button").forEach(b=>b.onclick=()=>{brK=b.dataset.k2;document.querySelectorAll("#br-k button").forEach(x=>x.classList.toggle("on",x===b));browse()});
+$("#f-br").onsubmit=e=>{e.preventDefault();browse()};
+async function sendMsg(from,text){const r=await post("/msg",{from,text});alert(r.ok?"وصلت ✓":r.error)}
+$("#f-msg").onsubmit=e=>{e.preventDefault();const f=e.target;sendMsg(f.from.value,f.text.value).then(()=>{f.text.value=""})};
+document.querySelectorAll("[data-msg]").forEach(b=>b.onclick=()=>sendMsg($("#f-msg").from.value,b.dataset.msg));
+$("#f-bday").onsubmit=async e=>{e.preventDefault();const f=e.target,r=await post("/bday",{name:f.elements.name.value,date:f.date.value});alert(r.ok?"اتضاف ✓":r.error);if(r.ok)f.reset()};
+/* photos are shrunk on the phone first so the TV stays light */
+const shrink=file=>new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",.85))};im.onerror=rej;im.src=u});
+$("#f-ph").onsubmit=async e=>{e.preventDefault();const F=Array.from(e.target.f.files);let ok=0;
+  for(let i=0;i<F.length;i++){$("#ph-st").textContent="بيرفع "+(i+1)+" من "+F.length+"…";try{const r=await post("/photo",await shrink(F[i]));if(r.ok)ok++}catch(x){}}
+  $("#ph-st").textContent="اترفع "+ok+" من "+F.length;e.target.reset()};
+$("#f-bk").onsubmit=async e=>{e.preventDefault();const r=await post("/backup",{code:e.target.code.value});if(!r.ok){alert(r.error);return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([r.data],{type:"text/plain"}));a.download="ahlytv-backup.txt";document.body.append(a);a.click();a.remove()};
+$("#f-rs").onsubmit=async e=>{e.preventDefault();const f=e.target,data=await f.f.files[0].text(),r=await post("/restore",{code:f.code.value,data,pass:f.pass.value});alert(r.ok?"اترجعت ✓":r.error)};
 </script>
 </body>
 </html>
